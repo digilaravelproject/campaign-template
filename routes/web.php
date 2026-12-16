@@ -1,9 +1,45 @@
 <?php
 
+use App\Http\Controllers\HyperController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::prefix('hyper')->name('hyper.')->controller(HyperController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/collections', 'collections')->name('collections');
+    Route::get('/collections/{slug}', 'collection')->name('collection');
+    Route::get('/products/{slug}', 'product')->name('product');
+    Route::get('/cart', 'cart')->name('cart');
+    Route::get('/checkout', 'checkout')->name('checkout');
+    Route::get('/search', 'search')->name('search');
+    Route::get('/api/search', 'searchSuggest')->name('api.search');
+
+    Route::get('/about', 'about')->name('about');
+    Route::get('/pages/about-us', 'about');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/pages/contact', 'contact');
+    Route::get('/faqs', 'faqs')->name('faqs');
+    Route::get('/pages/faqs', 'faqs');
+    Route::get('/find-a-store', 'stores')->name('stores');
+    Route::get('/pages/find-a-store', 'stores');
+    Route::get('/customer-care', 'care')->name('care');
+    Route::get('/pages/customer-care', 'care');
+
+    Route::get('/blog', 'blog')->name('blog');
+    Route::get('/blogs/inspirations', 'blog');
+    Route::get('/blog/{slug}', 'article')->name('article');
+    Route::get('/blogs/inspirations/{slug}', 'article');
+
+    Route::get('/account', 'account')->name('account');
+    Route::get('/account/login', 'login')->name('login');
+    Route::get('/account/register', 'register')->name('register');
+    Route::get('/wishlist', 'wishlist')->name('wishlist');
+    Route::get('/policies/{slug}', 'policy')->name('policy');
+
+    Route::fallback('fallback');
 });
 
 Route::prefix('veena-theme')->name('veena.')->group(function () {
