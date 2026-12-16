@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="hidden">
+  <symbol id="icon-search" viewBox="0 0 16 18">
+    <path d="M7.31227 2C4.37838 2 2 4.37838 2 7.31227C2 10.2462 4.37838 12.6245 7.31227 12.6245C10.2462 12.6245 12.6245 10.2462 12.6245 7.31227C12.6245 4.37838 10.2462 2 7.31227 2ZM0 7.31227C0 3.27381 3.27381 0 7.31227 0C11.3507 0 14.6245 3.27381 14.6245 7.31227C14.6245 9.42763 13.7263 11.3332 12.2904 12.6684L15.182 16.386C15.521 16.822 15.4425 17.4503 15.0065 17.7893C14.5706 18.1284 13.9423 18.0499 13.6032 17.6139L10.6518 13.8192C9.6507 14.334 8.51542 14.6245 7.31227 14.6245C3.27381 14.6245 0 11.3507 0 7.31227Z"></path>
+  </symbol>
+  <symbol id="icon-reset" class="icon icon-close" fill="none" viewBox="0 0 18 18" stroke="currentColor">
+    <circle r="8.5" cy="9" cx="9" stroke-opacity="0.2"></circle>
+    <path d="M6.82972 6.82915L1.17193 1.17097" stroke-linecap="round" stroke-linejoin="round" transform="translate(5 5)"></path>
+    <path d="M1.22896 6.88502L6.77288 1.11523" stroke-linecap="round" stroke-linejoin="round" transform="translate(5 5)"></path>
+  </symbol>
+  <symbol id="icon-close" class="icon icon-close" fill="none" viewBox="0 0 18 17">
+    <path d="M.865 15.978a.5.5 0 00.707.707l7.433-7.431 7.579 7.282a.501.501 0 00.846-.37.5.5 0 00-.153-.351L9.712 8.546l7.417-7.416a.5.5 0 10-.707-.708L8.991 7.853 1.413.573a.5.5 0 10-.693.72l7.563 7.268-7.418 7.417z" fill="currentColor"></path>
+  </symbol>
+</svg>
