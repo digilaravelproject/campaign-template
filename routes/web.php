@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HyperController;
+use App\Http\Controllers\MinimalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -62,3 +63,35 @@ Route::prefix('veena-theme')->name('veena.')->group(function () {
 });
 
 Route::redirect('/veena-theme/products', '/veena-theme/collections/best-selling');
+
+Route::prefix('minimal')->name('minimal.')->controller(MinimalController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/collections', 'collections')->name('collections');
+    Route::get('/collections/{slug}', 'collection')->name('collection');
+    Route::get('/products/{slug}', 'product')->name('product');
+    Route::get('/search', 'search')->name('search');
+    Route::get('/api/search', 'searchSuggest')->name('api.search');
+    Route::post('/api/newsletter', 'newsletter')->name('api.newsletter');
+    Route::post('/api/contact', 'submitContact')->name('api.contact');
+
+    Route::get('/cart', 'cart')->name('cart');
+    Route::get('/checkout', 'checkout')->name('checkout');
+
+    Route::get('/account', 'account')->name('account');
+    Route::get('/account/login', 'login')->name('login');
+    Route::post('/account/login', 'doLogin')->name('login.post');
+    Route::get('/account/register', 'register')->name('register');
+    Route::post('/account/register', 'doRegister')->name('register.post');
+    Route::post('/account/logout', 'logout')->name('logout');
+    Route::get('/account/logout', 'logout');
+
+    Route::get('/blogs/{slug}', 'blog')->name('blog');
+    Route::get('/blogs/{slug}/{article}', 'article')->name('article');
+    Route::get('/pages/{slug}', 'page')->name('page');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/faq', 'faqs')->name('faq');
+    Route::get('/faqs', 'faqs')->name('faqs');
+    Route::get('/policies/{slug}', 'policy')->name('policy');
+
+    Route::fallback('fallback');
+});
