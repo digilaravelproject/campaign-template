@@ -1,13 +1,46 @@
 @extends('veena.layout')
-@section('title','Theme Features — Veena Theme Fashion')
+
+@section('title', 'Theme Feature — Outfit.')
+
 @section('content')
-@include('veena.partials.breadcrumb',['title'=>'Feature'])
-<section class="feature-intro page-width reveal"><img src="{{ asset('veena-assets/feature-flex.webp') }}" alt="20+ flexible sections everywhere"><h2>20+ flexible sections, everywhere</h2><p>Say more with 20+ beautiful sections now available on all templates.</p></section>
-<section class="feature-showcase page-width">
-@foreach([['feature-color.jpg','Color schemes®','Efficiently manage the colors of your banners, blocks, buttons, sections, and elements with Vina Color Schemes®.'],['feature-header.webp','Multiple header layouts','With a single click, you can customize the header using three pre-defined layouts. Enhance their appearance with our Color Schemes®.'],['feature-search.webp','Predictive default and live search',"We've added a new feature that's turned on by default search. When you click on the search bar, you'll automatically see dynamic search results for products, pages and blog content."],['feature-card.jpg','Exclusive product card design',"The product card has a unique design with badges, customizable color schemes, high-resolution images, color swatches, review ratings, hover arrows, quantity, add to cart, and quick view."],['feature-badges.webp','Custom badges','No additional apps are required to provide your customers with the precise product information they require. All required product badges are included.'],['feature-3d.jpg','Product 3D effect','Through built-in 3D model support, the theme creates a stronger connection between customers and products.']] as $i=>$feature)
-<article class="feature-row reveal {{ $i%2?'reverse':'' }}"><div class="feature-media"><img src="{{ asset('veena-assets/'.$feature[0]) }}" alt="{{ $feature[1] }}"></div><div><span>{{ str_pad($i+1,2,'0',STR_PAD_LEFT) }}</span><h2>{{ $feature[1] }}</h2><p>{{ $feature[2] }}</p><a class="text-link" href="{{ route('veena.collection','latest-styles') }}">Explore feature →</a></div></article>
-@endforeach
+@php
+    $a = fn (string $file) => \App\Support\VeenaCatalog::asset($file);
+    $features = [
+        ['High-Conversion Header & Mega Menus', 'Multi-column desktop mega menus with curated category imagery and nested mobile slide panels.', 'feature-header.webp'],
+        ['Predictive Visual Search', 'Instant keyword filtering across catalog products, editorial journal entries, and curated collection tags.', 'feature-search.webp'],
+        ['Interactive Swatches & Quick Look', 'Color swatch previews directly on product cards alongside modal Quick Look size & variant selection.', 'feature-color.jpg'],
+        ['Flexible Editorial Collage & Lookbooks', 'Shoppable hotspot pins, muted autoplay video slots, and multi-column trio merchandise displays.', 'feature-flex.webp'],
+        ['Free Shipping Progress Bar', 'Dynamic shopping bag threshold tracker engineered to boost average order value seamlessly.', 'feature-card.jpg'],
+        ['Countdown Urgency & Trust Badges', 'Clean neutral gift-grade blocks paired with crisp vector trust badges and mobile-first grids.', 'feature-badges.webp'],
+    ];
+@endphp
+
+<div class="page-width">
+    @include('veena.partials.breadcrumb', ['items' => ['Theme Feature' => null]])
+</div>
+
+<section class="veena-page-banner">
+    <div class="page-width">
+        <h1>Veena Theme Architecture</h1>
+        <p>Engineered for rapid merchandising, mobile responsiveness, and editorial storytelling.</p>
+    </div>
 </section>
-<section class="guidance reveal" style="--guide:url('{{ asset('veena-assets/feature-dashboard.jpg') }}')"><div><p class="eyebrow">SUPPORT WHEN YOU NEED IT</p><h2>Expert guidance and available resources</h2><p>If you encounter any challenges while using our themes, rest assured that our support team is readily available.</p></div></section>
-<section class="feature-lists page-width reveal"><div><h2>Theme highlights</h2><ul><li>OS 2.0 flexible sections everywhere</li><li>Faceted product filtering</li><li>Product 3D AR models</li><li>Predictive search</li><li>Quick buy option</li><li>Multi Currency</li><li>Cart drawer or popup notification</li></ul></div><div><h2>Product page</h2><ul><li>Product videos and AR models</li><li>Stack, carousel and thumbnail media</li><li>Product stockbar and variant images</li><li>Complementary products</li><li>Variant picker and social sharing</li><li>Dynamic checkout buttons</li><li>Store pickup display and reviews</li></ul></div><div><h2>Collection page</h2><ul><li>Collection-specific banners</li><li>Adjustable product grid and list view</li><li>Availability, price, type and vendor filters</li><li>Responsive filter interface</li><li>Promotional banners in the grid</li><li>SEO-friendly filtered pages</li></ul></div></section>
+
+<section class="veena-section">
+    <div class="page-width">
+        <div class="veena-catalog-grid" data-cols="3">
+            @foreach ($features as [$fTitle, $fDesc, $fImg])
+                <article class="veena-card">
+                    <div class="veena-card__media" style="aspect-ratio:16/10;">
+                        <img src="{{ $a($fImg) }}" alt="{{ $fTitle }}" class="veena-card__img" loading="lazy">
+                    </div>
+                    <div class="veena-card__info">
+                        <h2 class="veena-card__title" style="font-size:18px;">{{ $fTitle }}</h2>
+                        <p style="margin:6px 0 0;font-size:14px;color:var(--veena-muted);">{{ $fDesc }}</p>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection

@@ -48,14 +48,17 @@ Route::prefix('veena-theme')->name('veena.')->group(function () {
     Route::view('/pages/contact', 'veena.pages.contact')->name('contact');
     Route::view('/pages/faqs', 'veena.pages.faqs')->name('faqs');
     Route::view('/pages/feature', 'veena.pages.feature')->name('feature');
+    Route::view('/collections', 'veena.collections')->name('collections');
     Route::get('/collections/{slug}', fn (string $slug) => view('veena.collection', compact('slug')))->name('collection');
     Route::get('/products/{slug}', fn (string $slug) => view('veena.product', compact('slug')))->name('product');
     Route::view('/blogs/news', 'veena.blog')->name('blog');
     Route::get('/blogs/news/{slug}', fn (string $slug) => view('veena.article', compact('slug')))->name('article');
+    Route::view('/search', 'veena.search')->name('search');
     Route::view('/account/login', 'veena.account')->name('account');
     Route::view('/account/register', 'veena.register')->name('register');
     Route::view('/cart', 'veena.cart')->name('cart');
     Route::view('/checkout', 'veena.checkout')->name('checkout');
+    Route::get('/policies/{slug}', fn (string $slug) => view('veena.policy', compact('slug')))->name('policy');
 });
 
 Route::redirect('/veena-theme/products', '/veena-theme/collections/best-selling');

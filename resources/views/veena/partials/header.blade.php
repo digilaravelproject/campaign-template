@@ -1,75 +1,180 @@
-@if(request()->routeIs('veena.home'))
-<div class="announcement">
-    <button type="button" aria-label="Previous announcement">‹</button>
-    <div class="announcement-track"><span>Free shipping on orders $50+.</span><span>Flash Sale: Save Big 24 Hours!</span></div>
-    <button type="button" aria-label="Next announcement">›</button>
-</div>
-@endif
-
 @php
-    $groups = [
-        'Best Selling' => [['accessories','Accessories'],['womens-shirt',"Women's Jacket"],['mens-jacket',"Men's Jacket"],['t-shirt','T shirt']],
-        'Bags' => [['handbags','Handbags'],['leather-purse','Leather Purse'],['travel-bags','Travel Bags'],['belt-bags','Belt Bags']],
-        'Jackets' => [['bomber','Bomber'],['casual','Casual'],['denim','Denim'],['leather','Leather']],
-        'T-Shirts' => [['high-neck-t-shirt','High Neck T-Shirt'],['polo-t-shirt','Polo T-Shirt'],['stylish-v-neck','Stylish V-Neck'],['crew-neck','Crew Neck']],
-    ];
-    $mensProducts = [
-        ['ce7f78aa2f19c8e4.webp','hoodie-01.webp','relaxed-fit-pullover-hoodie','Relaxed Fit Pullover Hoodie','Rs. 4,700.00','Rs. 5,200.00',true],
-        ['72dc3c33c7b1c0d0.jpg','3c26d9bb4f968f2f.webp','classic-crew-neck-t-shirt','Classic Crew Neck T-Shirt','Rs. 2,700.00','',false],
-        ['1980c125087ffa21.webp','76e4c79516d22cd5.webp','relaxed-fit-check-shirt','Relaxed Fit Check Shirt','Rs. 5,200.00','Rs. 6,100.00',true],
-        ['b4318ae6abc0f51a.webp','b3f907af2d04fcea.webp','smart-leather-lace-shoes','Smart Leather Lace Shoes','Rs. 8,400.00','Rs. 9,400.00',true],
-        ['cf30c4c193b14187.webp','6ab1a53858d2857a.webp','classic-denim-trucker-jacket','Classic Denim Trucker Jacket','Rs. 5,600.00','Rs. 6,500.00',true],
-    ];
-    $womensProducts = [
-        ['9677c932c8a95434.webp','9158f1a24b1ef837.webp','ribbed-stretch-hair-band','Ribbed Stretch Hair Band','Rs. 900.00','Rs. 1,200.00',true],
-        ['91937347f4ba392b.webp','8909b425dd8d8477.webp','modern-classic-bucket-hat','Modern Classic Bucket Hat','Rs. 2,600.00','Rs. 3,300.00',true],
-        ['23c4352e26f2041a.webp','a1a4263c4e4507cf.webp','soft-touch-casual-tee','Soft Touch Casual Tee','Rs. 2,200.00','Rs. 2,400.00',true],
-        ['4eef70d6c1c13f10.webp','554a9c56a7ce4b2e.webp','clean-cut-office-shirt','Clean Cut Office Shirt','Rs. 6,100.00','Rs. 7,500.00',true],
-        ['5f72fba28fe3b396.webp','f3fb9f5aaecd07ab.webp','classic-long-hooded-coat','Classic Long Hooded Coat','Rs. 13,800.00','Rs. 14,100.00',true],
-    ];
+    $a = fn (string $file) => \App\Support\VeenaCatalog::asset($file);
 @endphp
-<header class="site-header" id="top">
-    <button class="mobile-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-    <nav class="primary-nav" aria-label="Primary navigation">
-        <div class="nav-dropdown nav-mega">
-            <button type="button" aria-expanded="false">Trends @include('veena.partials.caret')</button>
-            <div class="dropdown-panel mega-panel">
-                <div class="mega-links">@foreach($groups as $heading => $links)<div><h3>{{ $heading }}</h3>@foreach($links as [$slug,$label])<a href="{{ route('veena.collection',$slug) }}">{{ $label }}</a>@endforeach</div>@endforeach</div>
-                <div class="mega-gallery">
-                    @foreach([['1119091995baf7c2.webp','accessories','Accessories'],['794360ccd1ed10de.webp','belt-bags','Belt Bags'],['a48b37478c15dabc.webp','mens-jacket','Jackets'],['23c4352e26f2041a.webp','t-shirt','T shirt']] as [$image,$slug,$label])
-                        <a href="{{ route('veena.collection',$slug) }}"><span><img src="{{ asset('veena-assets/'.$image) }}" alt="{{ $label }}"></span><b>{{ $label }}</b></a>
-                    @endforeach
-                </div>
-            </div>
+<div class="veena-announcement" role="region" aria-label="Promotions">
+    <div class="page-width veena-announcement__inner">
+        <button type="button" class="veena-announcement__arrow" data-announce-prev aria-label="Previous announcement">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M7.5 9.5L4 6l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="veena-announcement__track" id="veena-announce-track">
+            <p class="veena-announcement__slide is-active">Use Code 'GET30OFF' to get 30% discount</p>
+            <p class="veena-announcement__slide">Free Express Shipping on orders over Rs. 2,999</p>
+            <p class="veena-announcement__slide">Explore the New Signature Collection — Limited Seasonal Drop</p>
         </div>
-        @foreach([["Men's",'mens',$mensProducts],["Women's",'womens',$womensProducts]] as [$label,$collection,$products])
-            <div class="nav-dropdown nav-products">
-                <button type="button" aria-expanded="false">{{ $label }} @include('veena.partials.caret')</button>
-                <div class="dropdown-panel product-menu"><div class="menu-title"><h3>{{ $label }} essentials</h3><a href="{{ route('veena.collection',$collection) }}">View all →</a></div><div class="menu-product-grid">
-                    @foreach($products as [$image,$hover,$slug,$title,$price,$old,$sale])<a href="{{ route('veena.product',$slug) }}">@if($sale)<em class="menu-sale">Sale</em>@endif<span class="menu-product-media"><img src="{{ asset('veena-assets/'.$image) }}" data-primary="{{ asset('veena-assets/'.$image) }}" data-hover="{{ asset('veena-assets/'.$hover) }}" alt="{{ $title }}"></span><b>{{ $title }}</b><small>From {{ $price }} @if($old)<del>{{ $old }}</del>@endif</small></a>@endforeach
-                </div></div>
-            </div>
-        @endforeach
-        <div class="nav-dropdown nav-mega">
-            <button type="button" aria-expanded="false">Latest Styles @include('veena.partials.caret')</button>
-            <div class="dropdown-panel mega-panel latest-panel">
-                <div class="mega-links">
-                    @foreach(['Top Picks'=>[['accessories','Accessories'],['bomber','Bomber'],['puffer','Puffer'],['shoes','Shoes']], 'Carry Bags'=>[['belt-bags','Belt Bags'],['travel-bags','Travel Bags'],['leather-purse','Leather Purse'],['handbags','Handbags']], 'Layered Wear'=>[['puffer','Puffer'],['leather','Leather'],['denim','Denim'],['casual','Casual']], 'T shirt'=>[['crew-neck','Crew Neck'],['stylish-v-neck','Stylish V-Neck'],['polo-t-shirt','Polo T-Shirt'],['high-neck-t-shirt','High Neck T-Shirt']]] as $heading=>$links)
-                        <div><h3>{{ $heading }}</h3>@foreach($links as [$slug,$name])<a href="{{ route('veena.collection',$slug) }}">{{ $name }}</a>@endforeach</div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-        <a href="{{ route('veena.feature') }}">Theme Feature</a>
-    </nav>
-    <a class="logo" href="{{ route('veena.home') }}" aria-label="Outfit home"><img src="{{ asset('veena-assets/157d202b7a970628.svg') }}" alt="Outfit."></a>
-    <div class="header-right">
-        <nav class="utility-nav" aria-label="Utility navigation"><a href="{{ route('veena.about') }}">About Us</a><i></i><a href="{{ route('veena.faqs') }}">FAQ</a><i></i><a href="{{ route('veena.contact') }}">Contact</a></nav>
-        <button class="icon-button header-search" type="button" data-open="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></svg></button>
-        <div class="account-control"><button class="icon-button account-toggle" type="button" aria-label="Account menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.8"/><path d="M4.5 21v-3.2c0-3 2.4-5.4 5.4-5.4h4.2c3 0 5.4 2.4 5.4 5.4V21z"/></svg></button><div class="account-popover" aria-hidden="true"><a href="{{ route('veena.account') }}">▣ <span>Sign In</span></a><a href="{{ route('veena.register') }}">♟ <span>Create Account</span></a></div></div>
-        <button class="icon-button cart-button" type="button" data-open="cart" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l1.7 10.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L21 7H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="cart-count">0</span></button>
+        <button type="button" class="veena-announcement__arrow" data-announce-next aria-label="Next announcement">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6 4.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
     </div>
-    <div class="mobile-nav" aria-hidden="true">
-        <a href="{{ route('veena.collection','trends') }}">Trends</a><a href="{{ route('veena.collection','mens') }}">Men's</a><a href="{{ route('veena.collection','womens') }}">Women's</a><a href="{{ route('veena.collection','latest-styles') }}">Latest Styles</a><a href="{{ route('veena.feature') }}">Theme Feature</a><a href="{{ route('veena.about') }}">About Us</a><a href="{{ route('veena.faqs') }}">FAQ</a><a href="{{ route('veena.contact') }}">Contact</a>
+</div>
+
+<header class="veena-header" id="veena-header">
+    <div class="page-width veena-header__inner">
+        <div class="veena-header__mobile-left">
+            <button type="button" class="veena-icon-btn" data-open-drawer="mobile-drawer" aria-label="Open menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="veena-nav" aria-label="Primary navigation">
+            <ul class="veena-nav__list">
+                <li class="veena-nav__item">
+                    <a href="{{ route('veena.home') }}" class="veena-nav__link {{ request()->routeIs('veena.home') ? 'is-active' : '' }}">Home</a>
+                </li>
+                <li class="veena-nav__item has-dropdown">
+                    <a href="{{ route('veena.collection', 'all') }}" class="veena-nav__link {{ request()->routeIs('veena.collection*') ? 'is-active' : '' }}">
+                        Shop
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <div class="veena-dropdown">
+                        <a href="{{ route('veena.collection', 'all') }}">All Products</a>
+                        <a href="{{ route('veena.collection', 'mens') }}">Men's Clothing</a>
+                        <a href="{{ route('veena.collection', 'womens') }}">Women's Clothing</a>
+                        <a href="{{ route('veena.collection', 'best-selling') }}">Best Selling</a>
+                        <a href="{{ route('veena.collection', 'jackets') }}">Jackets &amp; Coats</a>
+                        <a href="{{ route('veena.collection', 't-shirt') }}">T-Shirts &amp; Tops</a>
+                        <a href="{{ route('veena.collection', 'accessories') }}">Accessories &amp; Hats</a>
+                        <a href="{{ route('veena.collection', 'bags') }}">Leather Bags</a>
+                        <a href="{{ route('veena.collection', 'shoes') }}">Shoes &amp; Sandals</a>
+                    </div>
+                </li>
+                <li class="veena-nav__item has-mega">
+                    <a href="{{ route('veena.collection', 'latest-styles') }}" class="veena-nav__link">
+                        Latest Styles
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <div class="veena-mega">
+                        <div class="page-width veena-mega__inner">
+                            <div class="veena-mega__col">
+                                <span class="veena-mega__heading">Collections</span>
+                                <a href="{{ route('veena.collection', 'latest-styles') }}">Latest Styles</a>
+                                <a href="{{ route('veena.collection', 'trends') }}">Trending Drop</a>
+                                <a href="{{ route('veena.collection', 'best-selling') }}">Best Sellers</a>
+                                <a href="{{ route('veena.collections') }}">All Collections</a>
+                            </div>
+                            <div class="veena-mega__col">
+                                <span class="veena-mega__heading">Apparel</span>
+                                <a href="{{ route('veena.collection', 'jackets') }}">Casual Jackets</a>
+                                <a href="{{ route('veena.collection', 't-shirt') }}">Classic Tees</a>
+                                <a href="{{ route('veena.collection', 'mens') }}">Men's Wardrobe</a>
+                                <a href="{{ route('veena.collection', 'womens') }}">Women's Edit</a>
+                            </div>
+                            <div class="veena-mega__col">
+                                <span class="veena-mega__heading">Accessories</span>
+                                <a href="{{ route('veena.collection', 'accessories') }}">Summer Hats</a>
+                                <a href="{{ route('veena.collection', 'bags') }}">Leather Bags</a>
+                                <a href="{{ route('veena.collection', 'shoes') }}">Formal Shoes</a>
+                                <a href="{{ route('veena.collection', 'all') }}">Gift Ideas</a>
+                            </div>
+                            <div class="veena-mega__cards">
+                                <a href="{{ route('veena.collection', 'jackets') }}" class="veena-mega__card">
+                                    <img src="{{ $a('8162ae77329c10cf.webp') }}" alt="Casual Jackets" loading="lazy">
+                                    <span>Casual Jackets</span>
+                                </a>
+                                <a href="{{ route('veena.collection', 'womens') }}" class="veena-mega__card">
+                                    <img src="{{ $a('58c40aff2cc5232f.webp') }}" alt="Women's Apparel" loading="lazy">
+                                    <span>Women's Apparel</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="veena-nav__item has-mega">
+                    <a href="{{ route('veena.collection', 'trends') }}" class="veena-nav__link">
+                        Trends
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <div class="veena-mega veena-mega--compact">
+                        <div class="page-width veena-mega__inner">
+                            <div class="veena-mega__col">
+                                <span class="veena-mega__heading">Curated Edits</span>
+                                <a href="{{ route('veena.collection', 'trends') }}">Season Trends 2026</a>
+                                <a href="{{ route('veena.collection', 'best-selling') }}">Most Popular Styles</a>
+                                <a href="{{ route('veena.collection', 'all') }}">Flash Sale Picks</a>
+                                <a href="{{ route('veena.blog') }}">Style Journal</a>
+                            </div>
+                            <div class="veena-mega__col">
+                                <span class="veena-mega__heading">Featured Products</span>
+                                <a href="{{ route('veena.product', 'relaxed-fit-pullover-hoodie') }}">Relaxed Fit Pullover Hoodie</a>
+                                <a href="{{ route('veena.product', 'classic-denim-trucker-jacket') }}">Classic Denim Trucker Jacket</a>
+                                <a href="{{ route('veena.product', 'smart-leather-lace-shoes') }}">Smart Leather Lace Shoes</a>
+                                <a href="{{ route('veena.product', 'signature-leather-shoulder-bag') }}">Signature Leather Shoulder Bag</a>
+                            </div>
+                            <div class="veena-mega__cards veena-mega__cards--wide">
+                                <a href="{{ route('veena.collection', 'best-selling') }}" class="veena-mega__card">
+                                    <img src="{{ $a('e293eb4df399a6c2.webp') }}" alt="Best Sellers" loading="lazy">
+                                    <span>Best Sellers</span>
+                                </a>
+                                <a href="{{ route('veena.collection', 'latest-styles') }}" class="veena-mega__card">
+                                    <img src="{{ $a('9e958a3b6fd0c3b7.webp') }}" alt="Featured Style" loading="lazy">
+                                    <span>Featured Style</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="veena-nav__item">
+                    <a href="{{ route('veena.feature') }}" class="veena-nav__link {{ request()->routeIs('veena.feature') ? 'is-active' : '' }}">Theme Feature</a>
+                </li>
+                <li class="veena-nav__item has-dropdown">
+                    <a href="{{ route('veena.about') }}" class="veena-nav__link {{ request()->routeIs('veena.about','veena.contact','veena.faqs','veena.blog*') ? 'is-active' : '' }}">
+                        More
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <div class="veena-dropdown">
+                        <a href="{{ route('veena.about') }}">About Us</a>
+                        <a href="{{ route('veena.blog') }}">Style Journal</a>
+                        <a href="{{ route('veena.faqs') }}">FAQs</a>
+                        <a href="{{ route('veena.contact') }}">Contact Us</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="veena-header__logo">
+            <a href="{{ route('veena.home') }}" aria-label="Outfit. Home">
+                <img src="{{ $a('157d202b7a970628.svg') }}" alt="Outfit." width="100" height="22">
+            </a>
+        </div>
+
+        <div class="veena-header__actions">
+            <button type="button" class="veena-icon-btn" data-open-drawer="search-drawer" aria-label="Search store">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/>
+                </svg>
+            </button>
+
+            <div class="veena-account-wrap">
+                <a href="{{ route('veena.account') }}" class="veena-icon-btn" aria-label="Account">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>
+                    </svg>
+                </a>
+                <div class="veena-account-popover">
+                    <p class="veena-account-popover__title">Account</p>
+                    <p class="veena-account-popover__sub">Access orders, wishlist &amp; express checkout.</p>
+                    <a href="{{ route('veena.account') }}" class="veena-btn veena-btn--dark veena-btn--full">Sign in</a>
+                    <a href="{{ route('veena.register') }}" class="veena-account-popover__link">Create account</a>
+                </div>
+            </div>
+
+            <button type="button" class="veena-icon-btn veena-cart-btn" data-open-drawer="cart-drawer" aria-label="Shopping bag">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+                </svg>
+                <span class="cart-badge" id="header-cart-count">0</span>
+            </button>
+        </div>
     </div>
 </header>

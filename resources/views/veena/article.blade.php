@@ -1,7 +1,44 @@
 @extends('veena.layout')
-@php $title=ucwords(str_replace('-',' ',$slug)); @endphp
-@section('title',$title.' — Veena Theme Fashion')
+
+@php
+    $a = fn (string $file) => \App\Support\VeenaCatalog::asset($file);
+    $articles = \App\Support\VeenaCatalog::articles();
+    $art = $articles[$slug] ?? reset($articles);
+@endphp
+
+@section('title', $art['title'] . ' — Outfit.')
+
 @section('content')
-@include('veena.partials.breadcrumb',['title'=>$title])
-<article class="article-page page-width reveal"><img class="article-hero" src="{{ asset('veena-assets/e0b52684668eb017.jpg') }}" alt="{{ $title }}"><p class="tags">Accessories &nbsp; Fashion</p><h1>{{ $title }}</h1><p class="article-meta">Published by Webibazaar Support · March 21, 2026</p><p>Fashion is more than following a trend. It is the balance of useful essentials, expressive details, and pieces that make you feel confident every day.</p><h2>Build around versatile essentials</h2><p>Start with comfortable layers, a clean shirt, great denim, and accessories that bring the look together. A focused palette makes every piece easier to combine while texture adds depth.</p><blockquote>Great personal style is built one thoughtful piece at a time.</blockquote><p>Choose quality fabrics and silhouettes that work across seasons. Add a modern accent through a bag, shoe, or statement layer, then make the outfit your own.</p><a class="text-link" href="{{ route('veena.blog') }}">← Back to all articles</a></article>
+<div class="page-width">
+    @include('veena.partials.breadcrumb', [
+        'items' => [
+            'Style Journal' => route('veena.blog'),
+            $art['title'] => null,
+        ],
+    ])
+</div>
+
+<article class="veena-section">
+    <div class="page-width" style="max-width:860px;">
+        <div style="text-align:center;margin-bottom:32px;">
+            <span class="veena-journal-card__tag">{{ $art['category'] }}</span>
+            <h1 style="font-size:38px;margin:10px 0 12px;">{{ $art['title'] }}</h1>
+            <p style="margin:0;color:var(--veena-muted);font-size:14px;">By {{ $art['author'] }} &middot; {{ $art['date'] }}</p>
+        </div>
+
+        <div style="border-radius:var(--radius);overflow:hidden;margin-bottom:32px;aspect-ratio:16/9;">
+            <img src="{{ $a($art['image']) }}" alt="{{ $art['title'] }}" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+
+        <div class="veena-prose" style="margin-top:0;">
+            <p style="font-size:18px;color:var(--veena-black);font-weight:500;">{{ $art['excerpt'] }}</p>
+            @foreach ($art['body'] as $para)
+                <p>{{ $para }}</p>
+            @endforeach
+            <div style="margin-top:32px;">
+                <a href="{{ route('veena.blog') }}" class="veena-btn veena-btn--outline">&larr; Back to Style Journal</a>
+            </div>
+        </div>
+    </div>
+</article>
 @endsection

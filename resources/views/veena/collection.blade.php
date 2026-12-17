@@ -1,96 +1,150 @@
 @extends('veena.layout')
-@php
-$catalog = [
-    'relaxed-fit-pullover-hoodie' => ['name'=>'Relaxed Fit Pullover Hoodie','price'=>'Rs. 4,700.00','old'=>'Rs. 5,200.00','sale'=>'9% off','type'=>'jackets','images'=>['hoodie-01.webp','hoodie-05.webp','hoodie-10.webp'],'colors'=>[['Navajo White','#ffdead'],['Maroon','#800000'],['Olive Green','#556b2f']]],
-    'classic-crew-neck-t-shirt' => ['name'=>'Classic Crew Neck T-Shirt','price'=>'Rs. 2,700.00','old'=>'','sale'=>'','type'=>'shirts','images'=>['72dc3c33c7b1c0d0.jpg','3c26d9bb4f968f2f.webp','6eaabb296f0a1eaf.webp'],'colors'=>[['Chocolate','#6b3528'],['Sand','#c6ad8f'],['Black','#222']]],
-    'relaxed-fit-check-shirt' => ['name'=>'Relaxed Fit Check Shirt','price'=>'Rs. 5,200.00','old'=>'Rs. 6,100.00','sale'=>'14% off','type'=>'shirts','images'=>['1980c125087ffa21.webp','76e4c79516d22cd5.webp'],'colors'=>[['Blue check','#416a86'],['Charcoal','#454545']]],
-    'smart-leather-lace-shoes' => ['name'=>'Smart Leather Lace Shoes','price'=>'Rs. 8,400.00','old'=>'Rs. 9,400.00','sale'=>'10% off','type'=>'shoes','images'=>['b4318ae6abc0f51a.webp','b3f907af2d04fcea.webp'],'colors'=>[['Black','#171717'],['Tan','#9a6042']]],
-    'classic-denim-trucker-jacket' => ['name'=>'Classic Denim Trucker Jacket','price'=>'Rs. 5,600.00','old'=>'Rs. 6,500.00','sale'=>'13% off','type'=>'jackets','images'=>['cf30c4c193b14187.webp','46754cac0e455d79.webp'],'colors'=>[['Mid blue','#477ba7'],['Dark blue','#294c68']]],
-    'modern-classic-bucket-hat' => ['name'=>'Modern Classic Bucket Hat','price'=>'Rs. 2,600.00','old'=>'Rs. 3,300.00','sale'=>'21% off','type'=>'accessories','images'=>['91937347f4ba392b.webp','8909b425dd8d8477.webp'],'colors'=>[['Black','#222'],['Blue','#2769a8']]],
-    'casual-unisex-baseball-cap' => ['name'=>'Casual Unisex Baseball Cap','price'=>'Rs. 2,100.00','old'=>'Rs. 2,300.00','sale'=>'8% off','type'=>'accessories','images'=>['0c0a6929017785a4.webp'],'colors'=>[['Black','#222'],['Blue','#2769a8'],['Brown','#9a6042']]],
-    'zip-front-denim-jacket' => ['name'=>'Zip Front Denim Jacket','price'=>'Rs. 5,100.00','old'=>'Rs. 6,100.00','sale'=>'16% off','type'=>'jackets','images'=>['a53f85f24acaaf28.webp'],'colors'=>[['Blue','#477ba7'],['Indigo','#294c68']]],
-    'long-casual-hooded-coat' => ['name'=>'Long Casual Hooded Coat','price'=>'Rs. 5,000.00','old'=>'','sale'=>'','type'=>'jackets','images'=>['5f72fba28fe3b396.webp','f3fb9f5aaecd07ab.webp'],'colors'=>[['Sage','#75866c'],['Black','#222']]],
-    'classic-long-hooded-coat' => ['name'=>'Classic Long Hooded Coat','price'=>'Rs. 13,800.00','old'=>'Rs. 14,100.00','sale'=>'2% off','type'=>'jackets','images'=>['5f72fba28fe3b396.webp','f3fb9f5aaecd07ab.webp'],'colors'=>[['Sage','#75866c'],['Black','#222']]],
-    'classic-crewneck-sweatshirt' => ['name'=>'Classic Crewneck Sweatshirt','price'=>'Rs. 3,200.00','old'=>'Rs. 3,700.00','sale'=>'13% off','type'=>'shirts','images'=>['fa318c8d768a3f84.webp'],'colors'=>[['Cream','#e8dcc8'],['Black','#222']]],
-    'soft-touch-casual-tee' => ['name'=>'Soft Touch Casual Tee','price'=>'Rs. 2,200.00','old'=>'Rs. 2,400.00','sale'=>'8% off','type'=>'shirts','images'=>['23c4352e26f2041a.webp','a1a4263c4e4507cf.webp'],'colors'=>[['White','#eee'],['Green','#6a865c']]],
-];
 
-$all = array_keys($catalog);
-$sets = [
-    'all'=>$all, 'trends'=>$all, 'best-selling'=>array_slice($all,0,8), 'latest-styles'=>array_reverse(array_slice($all,2,8)),
-    'mens'=>['relaxed-fit-pullover-hoodie','classic-crew-neck-t-shirt','relaxed-fit-check-shirt','smart-leather-lace-shoes','classic-denim-trucker-jacket','classic-crewneck-sweatshirt'],
-    'mens-jacket'=>['relaxed-fit-pullover-hoodie','classic-denim-trucker-jacket','relaxed-fit-check-shirt'],
-    'womens'=>['modern-classic-bucket-hat','casual-unisex-baseball-cap','zip-front-denim-jacket','long-casual-hooded-coat','classic-long-hooded-coat','soft-touch-casual-tee'],
-    'womens-shirt'=>['soft-touch-casual-tee','zip-front-denim-jacket','classic-long-hooded-coat'],
-    'accessories'=>['modern-classic-bucket-hat','casual-unisex-baseball-cap','zip-front-denim-jacket','soft-touch-casual-tee','classic-crewneck-sweatshirt','long-casual-hooded-coat','classic-denim-trucker-jacket','relaxed-fit-check-shirt'],
-    'bags'=>['casual-unisex-baseball-cap','modern-classic-bucket-hat','soft-touch-casual-tee'],
-    'handbags'=>['modern-classic-bucket-hat','soft-touch-casual-tee'], 'leather-purse'=>['soft-touch-casual-tee','modern-classic-bucket-hat'],
-    'travel-bags'=>['casual-unisex-baseball-cap','zip-front-denim-jacket','modern-classic-bucket-hat','soft-touch-casual-tee','long-casual-hooded-coat','classic-denim-trucker-jacket'], 'belt-bags'=>['modern-classic-bucket-hat','casual-unisex-baseball-cap'],
-    'shoes'=>['smart-leather-lace-shoes'], 'bomber'=>['classic-denim-trucker-jacket','relaxed-fit-pullover-hoodie'],
-    'casual'=>['long-casual-hooded-coat','relaxed-fit-pullover-hoodie','zip-front-denim-jacket'], 'denim'=>['classic-denim-trucker-jacket','zip-front-denim-jacket'],
-    'leather'=>['smart-leather-lace-shoes','classic-long-hooded-coat'], 'puffer'=>['long-casual-hooded-coat','classic-long-hooded-coat'],
-    't-shirt'=>['classic-crew-neck-t-shirt','soft-touch-casual-tee','classic-crewneck-sweatshirt'],
-    'high-neck-t-shirt'=>['classic-crewneck-sweatshirt','soft-touch-casual-tee'], 'polo-t-shirt'=>['classic-crew-neck-t-shirt','relaxed-fit-check-shirt'],
-    'stylish-v-neck'=>['soft-touch-casual-tee','classic-crew-neck-t-shirt'], 'crew-neck'=>['classic-crew-neck-t-shirt','classic-crewneck-sweatshirt'],
-];
-$meta = [
-    'mens'=>['Men’s','Modern layers, sharp tailoring and everyday essentials for him.','e77fcc34d0534b53.webp'],
-    'womens'=>['Women’s','Confident silhouettes and effortless pieces for every occasion.','6f8e02f8b8b46d16.webp'],
-    'accessories'=>['Accessories','The finishing touches that make every outfit feel personal.','2a7b40cbf02eaa2e.webp'],
-    'bags'=>['Bags','Polished everyday carry, designed around modern life.','794360ccd1ed10de.webp'],
-    'shoes'=>['Shoes','Ground every look in timeless, carefully finished footwear.','9158f1a24b1ef837.webp'],
-    'denim'=>['Denim','Easy denim layers built for repeat wear.','a48b37478c15dabc.webp'],
-    't-shirt'=>['T-Shirts','Soft, versatile tees in the fits and colors you reach for most.','23c4352e26f2041a.webp'],
-    'best-selling'=>['Best Selling','The most-loved pieces from across the Veena collection.','bc9feb5511d5ef1a.webp'],
-];
-$fallbackTitle = ucwords(str_replace('-',' ',$slug));
-[$title,$description,$banner] = $meta[$slug] ?? [$fallbackTitle,'A considered edit created for modern wardrobes and everyday confidence.','bc9feb5511d5ef1a.webp'];
-$handles = $sets[$slug] ?? $all;
-$products = array_intersect_key($catalog,array_flip($handles));
-$ordered = []; foreach($handles as $handle) if(isset($products[$handle])) $ordered[$handle]=$products[$handle]; $products=$ordered;
+@php
+    $a = fn (string $file) => \App\Support\VeenaCatalog::asset($file);
+    $aliases = ['men' => 'mens', 'women' => 'womens', 't-shirts' => 't-shirt'];
+    $normalizedSlug = $aliases[$slug] ?? $slug;
+    $meta = \App\Support\VeenaCatalog::collectionsMeta();
+    [$colTitle, $colDesc, $colBanner] = $meta[$normalizedSlug] ?? [$meta['all'][0], $meta['all'][1], $meta['all'][2]];
+    $items = \App\Support\VeenaCatalog::getCollectionProducts($normalizedSlug);
+    $allSwatches = collect($items)->flatMap(fn ($p) => $p['colors'] ?? [])->unique('name')->values();
 @endphp
-@section('title',$title.' Collection — Veena Theme Fashion')
+
+@section('title', $colTitle . ' — Outfit.')
+
 @section('content')
-<section class="collection-hero" style="--bg:url('{{ asset('veena-assets/'.$banner) }}')"><h1>{{ $title }}</h1><p class="sr-only">{{ $description }}</p></section>
-<nav class="collection-breadcrumb page-width" aria-label="Breadcrumb"><a href="{{ route('veena.home') }}">Home</a><span>›</span><strong>{{ $title }}</strong></nav>
-<section class="catalog collection-catalog page-width">
-    <aside class="collection-nav reveal" aria-label="Shop collections">
-        @foreach([
-            'Trends'=>[['trends','All Trends'],['best-selling','Best Selling'],['accessories','Accessories']],
-            "Men's"=>[['mens','Shop Men'],['mens-jacket',"Men's Jackets"],['shoes','Shoes']],
-            "Women's"=>[['womens','Shop Women'],['womens-shirt',"Women's Shirts"],['bags','Bags']],
-            'Latest Styles'=>[['latest-styles','New Arrivals'],['denim','Denim'],['leather','Leather']],
-        ] as $heading=>$links)
-            <details>
-                <summary>{{ $heading }} <span>⌄</span></summary>
-                <div>@foreach($links as [$linkSlug,$label])<a class="{{ $slug===$linkSlug?'active':'' }}" href="{{ route('veena.collection',$linkSlug) }}">{{ $label }}</a>@endforeach</div>
-            </details>
-        @endforeach
-    </aside>
-    <div class="catalog-main">
-        <div class="catalog-toolbar reference-toolbar">
-            <div class="catalog-view-options" aria-label="Product display options">
-                <button type="button" data-grid-columns="4" aria-label="Four products per row"><i class="view-four"></i></button>
-                <button type="button" class="active" data-grid-columns="3" aria-label="Three products per row"><i class="view-three"></i></button>
-                <button type="button" data-grid-columns="1" aria-label="List view"><i class="view-list"></i></button>
-            </div>
-            <div class="catalog-sort"><label>Sort by: <select data-sort-products><option value="featured">Featured</option><option value="best">Best selling</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="new">Newest</option></select></label><p><b data-product-count>{{ count($products) }}</b> products</p></div>
-        </div>
-        <div class="catalog-grid" data-catalog-grid>
-        @foreach($products as $productSlug=>$product)
-            @php preg_match('/[\d,]+(?:\.\d+)?/',$product['price'],$priceMatch); $numeric=(float)str_replace(',','',$priceMatch[0]??0); @endphp
-            <article class="product-card reveal" data-price="{{ $numeric }}" data-type="{{ $product['type'] }}" data-stock="in-stock">
-                <a class="product-image" href="{{ route('veena.product',$productSlug) }}"><img src="{{ asset('veena-assets/'.$product['images'][0]) }}" alt="{{ $product['name'] }}">@if($product['sale'])<span class="sale">{{ $product['sale'] }}</span>@endif<span class="quick-view">Quick look</span></a>
-                <div class="swatches" aria-label="Available colors for {{ $product['name'] }}">
-                    @foreach($product['colors'] as $si=>$color)
-                        @php $variantImage=$product['images'][$si] ?? $product['images'][0]; @endphp
-                        <button type="button" class="card-swatch {{ $si===0?'active':'' }}" style="--swatch:{{ $color[1] }}" data-image="{{ asset('veena-assets/'.$variantImage) }}" aria-label="Preview {{ $color[0] }}"></button>
-                    @endforeach
-                </div>
-                <h3><a href="{{ route('veena.product',$productSlug) }}">{{ $product['name'] }}</a></h3><p>From {{ $product['price'] }} @if($product['old'])<del>{{ $product['old'] }}</del>@endif</p>
-            </article>
-        @endforeach
+<div class="page-width">
+    @include('veena.partials.breadcrumb', [
+        'items' => [
+            'Collections' => route('veena.collections'),
+            $colTitle => null,
+        ],
+    ])
+
+    <div class="veena-col-banner">
+        <img src="{{ $a($colBanner) }}" alt="{{ $colTitle }}">
+        <div class="veena-col-banner__copy">
+            <h1>{{ $colTitle }}</h1>
+            <p style="margin:0;color:var(--veena-text);">{{ $colDesc }}</p>
         </div>
     </div>
-</section>
+
+    <div class="veena-col-layout">
+        <aside class="veena-col-sidebar" id="col-sidebar" aria-label="Collection filters">
+            <div class="veena-col-sidebar__box veena-col-nav">
+                <div class="veena-col-sidebar__title">Collections</div>
+                <details open>
+                    <summary><span>Shop Categories</span><span>&#9662;</span></summary>
+                    <div class="veena-col-nav__sub">
+                        <a href="{{ route('veena.collection', 'all') }}" class="{{ $slug === 'all' ? 'is-active' : '' }}">All Products</a>
+                        <a href="{{ route('veena.collection', 'men') }}" class="{{ $slug === 'men' ? 'is-active' : '' }}">Men's Clothing</a>
+                        <a href="{{ route('veena.collection', 'women') }}" class="{{ $slug === 'women' ? 'is-active' : '' }}">Women's Clothing</a>
+                        <a href="{{ route('veena.collection', 'best-selling') }}" class="{{ $slug === 'best-selling' ? 'is-active' : '' }}">Best Selling</a>
+                        <a href="{{ route('veena.collection', 'latest-styles') }}" class="{{ $slug === 'latest-styles' ? 'is-active' : '' }}">Latest Styles</a>
+                        <a href="{{ route('veena.collection', 'trends') }}" class="{{ $slug === 'trends' ? 'is-active' : '' }}">Trends</a>
+                    </div>
+                </details>
+                <details>
+                    <summary><span>By Category</span><span>&#9662;</span></summary>
+                    <div class="veena-col-nav__sub">
+                        <a href="{{ route('veena.collection', 'jackets') }}" class="{{ $slug === 'jackets' ? 'is-active' : '' }}">Jackets &amp; Coats</a>
+                        <a href="{{ route('veena.collection', 't-shirts') }}" class="{{ $slug === 't-shirts' ? 'is-active' : '' }}">T-Shirts &amp; Tops</a>
+                        <a href="{{ route('veena.collection', 'bags') }}" class="{{ $slug === 'bags' ? 'is-active' : '' }}">Leather Bags</a>
+                        <a href="{{ route('veena.collection', 'shoes') }}" class="{{ $slug === 'shoes' ? 'is-active' : '' }}">Shoes &amp; Sandals</a>
+                        <a href="{{ route('veena.collection', 'accessories') }}" class="{{ $slug === 'accessories' ? 'is-active' : '' }}">Hats &amp; Accessories</a>
+                    </div>
+                </details>
+            </div>
+
+            <div class="veena-col-sidebar__box">
+                <div class="veena-col-sidebar__title">Availability</div>
+                <div class="veena-filter-list">
+                    <label class="veena-filter-check">
+                        <input type="checkbox" data-filter-stock value="in-stock">
+                        <span>In stock</span>
+                    </label>
+                    <label class="veena-filter-check">
+                        <input type="checkbox" data-filter-stock value="out-of-stock">
+                        <span>Out of stock</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="veena-col-sidebar__box">
+                <div class="veena-col-sidebar__title">Max Price (Rs.)</div>
+                <input type="number" id="filter-max-price" class="veena-select" style="width:100%;" placeholder="e.g. 2000" min="100" step="100">
+            </div>
+
+            <div class="veena-col-sidebar__box">
+                <div class="veena-col-sidebar__title">Color</div>
+                <div class="veena-filter-colors">
+                    @foreach ($allSwatches as $sw)
+                        <button type="button"
+                            class="veena-filter-color-btn"
+                            style="background:{{ $sw['hex'] }};"
+                            title="{{ $sw['name'] }}"
+                            aria-label="Filter by {{ $sw['name'] }}"
+                            data-filter-color="{{ $sw['name'] }}"></button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="veena-col-sidebar__box" style="border-bottom:0;">
+                <div class="veena-col-sidebar__title">Product Type</div>
+                <div class="veena-filter-list">
+                    @foreach (['jackets' => 'Jackets & Knitwear', 'shirts' => 'Shirts & Tees', 'bags' => 'Bags', 'shoes' => 'Footwear', 'accessories' => 'Accessories'] as $tKey => $tLabel)
+                        <label class="veena-filter-check">
+                            <input type="checkbox" data-filter-type value="{{ $tKey }}">
+                            <span>{{ $tLabel }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <button type="button" class="veena-btn veena-btn--dark veena-btn--full veena-mobile-filter-btn" data-close-drawer>Apply Filters</button>
+        </aside>
+
+        <div>
+            <div class="veena-toolbar">
+                <div class="veena-toolbar__left">
+                    <button type="button" class="veena-btn veena-btn--outline veena-mobile-filter-btn" data-open-filter>Filter</button>
+                    <span id="catalog-count" style="font-size:14px;color:var(--veena-muted);">{{ count($items) }} products</span>
+                </div>
+
+                <div class="veena-toolbar__right">
+                    <div class="veena-grid-switches" aria-label="Grid layout">
+                        <button type="button" class="veena-grid-btn" data-grid-cols="2">2</button>
+                        <button type="button" class="veena-grid-btn is-active" data-grid-cols="3">3</button>
+                        <button type="button" class="veena-grid-btn" data-grid-cols="4">4</button>
+                        <button type="button" class="veena-grid-btn" data-grid-cols="list">List</button>
+                    </div>
+
+                    <select id="catalog-sort" class="veena-select" aria-label="Sort products">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price, low to high</option>
+                        <option value="price-desc">Price, high to low</option>
+                        <option value="alpha-asc">Alphabetically, A-Z</option>
+                        <option value="alpha-desc">Alphabetically, Z-A</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="veena-catalog-grid" id="catalog-grid" data-cols="3">
+                @foreach ($items as $product)
+                    @if ($loop->index === 2)
+                        <a href="{{ route('veena.collection', 'best-selling') }}" class="veena-grid-promo">
+                            <img src="{{ $a('9e958a3b6fd0c3b7.webp') }}" alt="Flash Sale" loading="lazy">
+                            <div class="veena-grid-promo__body">
+                                <span>Flash Sale</span>
+                                <h3>Glamorous Style Showcase</h3>
+                                <span class="veena-link-underline" style="color:#fff;">Shop Offer</span>
+                            </div>
+                        </a>
+                    @endif
+                    @include('veena.partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+        </div>
+    </div>
+</div>
 @endsection

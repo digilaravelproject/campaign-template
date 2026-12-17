@@ -1,7 +1,46 @@
 @extends('veena.layout')
-@section('title','The Style Journal — Veena Theme Fashion')
+
+@section('title', 'Style Journal — Outfit.')
+
 @section('content')
-@include('veena.partials.breadcrumb',['title'=>'News'])
-@php $posts=[['e0b52684668eb017.jpg','the-fashion-pieces-for-womens-wardrobe',"The Fashion Pieces For Women's Wardrobe",'March 21, 2026'],['255e326f99c22e3f.jpg','most-fashionable-accessories','The Most Fashionable Accessories Of The Season','March 21, 2026'],['f50294a71f000e83.jpg','most-stylish-womens-fashion','Most Stylish Womens Fashion Of The Year','February 21, 2026'],['16bf66cec4724936.jpg','everyday-style-guide','An Effortless Guide To Everyday Style','February 10, 2026'],['ea5bd1b33ea94c82.jpg','modern-street-style','Modern Street Style Essentials','January 29, 2026']]; @endphp
-<section class="blog-layout page-width"><aside class="blog-sidebar reveal"><div><h3>Categories</h3><a href="{{ route('veena.blog') }}">Accessories</a><a href="{{ route('veena.blog') }}">Fashion</a><a href="{{ route('veena.blog') }}">Lifestyle</a><a href="{{ route('veena.blog') }}">Trends</a></div><div><h3>Tags</h3><div class="tag-cloud"><a>Fashion</a><a>Style</a><a>Women</a><a>Seasonal</a></div></div><div><h3>Recent posts</h3>@foreach(array_slice($posts,0,3) as $post)<a class="recent-post" href="{{ route('veena.article',$post[1]) }}"><img src="{{ asset('veena-assets/'.$post[0]) }}" alt=""><span>{{ $post[2] }}</span></a>@endforeach</div></aside><div class="blog-list">@foreach($posts as $post)<article class="reveal"><a href="{{ route('veena.article',$post[1]) }}"><img src="{{ asset('veena-assets/'.$post[0]) }}" alt="{{ $post[2] }}"></a><div><p class="tags">Accessories &nbsp; Fashion</p><h2><a href="{{ route('veena.article',$post[1]) }}">{{ $post[2] }}</a></h2><p>When it comes to building a versatile and stylish wardrobe, thoughtful essentials make every outfit feel considered and personal.</p><a class="text-link" href="{{ route('veena.article',$post[1]) }}">Read More →</a><time>{{ $post[3] }}</time></div></article>@endforeach</div></section>
+@php
+    $a = fn (string $file) => \App\Support\VeenaCatalog::asset($file);
+    $articles = array_values(\App\Support\VeenaCatalog::articles());
+@endphp
+
+<div class="page-width">
+    @include('veena.partials.breadcrumb', ['items' => ['Style Journal' => null]])
+</div>
+
+<section class="veena-page-banner">
+    <div class="page-width">
+        <h1>The Style Journal</h1>
+        <p>Stories on textile longevity, capsule wardrobing, and modern tailoring from our studio team.</p>
+    </div>
+</section>
+
+<section class="veena-section">
+    <div class="page-width">
+        <div class="veena-journal__grid">
+            @foreach ($articles as $art)
+                <article class="veena-journal-card">
+                    <a href="{{ route('veena.article', $art['slug']) }}" class="veena-journal-card__img">
+                        <img src="{{ $a($art['image']) }}" alt="{{ $art['title'] }}" loading="lazy">
+                    </a>
+                    <div class="veena-journal-card__body">
+                        <div>
+                            <div class="veena-journal-card__meta">
+                                <span class="veena-journal-card__tag">{{ $art['category'] }}</span>
+                                <span class="veena-journal-card__date">{{ $art['date'] }}</span>
+                            </div>
+                            <h2 style="font-size:17px;margin-bottom:8px;"><a href="{{ route('veena.article', $art['slug']) }}">{{ $art['title'] }}</a></h2>
+                            <p>{{ $art['excerpt'] }}</p>
+                        </div>
+                        <a href="{{ route('veena.article', $art['slug']) }}" class="veena-link-underline">Read More</a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection

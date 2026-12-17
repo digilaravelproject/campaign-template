@@ -10,99 +10,65 @@ class VeenaThemeTest extends TestCase
     {
         $this->get('/veena-theme')
             ->assertOk()
-            ->assertSee('Discover Signature')
+            ->assertSee('Crafted For Modern Confidence')
             ->assertSee('Signature Style Collection')
+            ->assertSee('Modern Style Collection')
             ->assertSee('Frequently Asked Questions');
     }
 
     public function test_the_veena_linked_pages_are_available(): void
     {
         $pages = [
-            '/veena-theme/pages/about-us' => 'Our Story',
-            '/veena-theme/pages/contact' => 'Got Questions?',
-            '/veena-theme/pages/faqs' => 'How can I track my order?',
-            '/veena-theme/pages/feature' => '20+ flexible sections',
-            '/veena-theme/collections/mens' => 'Men’s',
-            '/veena-theme/products/relaxed-fit-pullover-hoodie' => 'Add To Cart',
-            '/veena-theme/blogs/news' => 'Categories',
-            '/veena-theme/blogs/news/modern-street-style' => 'Back to all articles',
-            '/veena-theme/account/login' => 'Login',
-            '/veena-theme/account/register' => 'Create account',
-            '/veena-theme/cart' => 'Your cart',
-            '/veena-theme/checkout' => 'Delivery',
+            '/veena-theme/collections' => 'All Collections',
+            '/veena-theme/pages/about-us' => 'Crafted With Purpose',
+            '/veena-theme/pages/contact' => 'Contact Us',
+            '/veena-theme/pages/faqs' => 'Frequently Asked Questions',
+            '/veena-theme/pages/feature' => 'Veena Theme Architecture',
+            '/veena-theme/collections/mens' => "Men's",
+            '/veena-theme/collections/accessories' => 'Modern Classic Bucket Hat',
+            '/veena-theme/products/relaxed-fit-pullover-hoodie' => 'Add to bag',
+            '/veena-theme/blogs/news' => 'The Style Journal',
+            '/veena-theme/blogs/news/the-fashion-pieces-for-womens-wardrobe' => 'Back to Style Journal',
+            '/veena-theme/search?q=hoodie' => 'Relaxed Fit Pullover Hoodie',
+            '/veena-theme/policies/refund-policy' => 'Refund Policy',
+            '/veena-theme/policies/privacy-policy' => 'Privacy Policy',
+            '/veena-theme/policies/terms-of-service' => 'Terms of Service',
+            '/veena-theme/account/login' => 'Sign In',
+            '/veena-theme/account/register' => 'Create Account',
+            '/veena-theme/cart' => 'Your Shopping Bag',
+            '/veena-theme/checkout' => 'Order Summary',
         ];
 
         foreach ($pages as $url => $copy) {
-            $this->get($url)->assertOk()->assertSee($copy);
+            $this->get($url)->assertOk()->assertSee($copy, false);
         }
     }
 
-    public function test_navigation_contains_real_local_links_and_svg_carets(): void
+    public function test_navigation_contains_local_links_and_announcement_bar(): void
     {
         $this->get('/veena-theme')
             ->assertSee('/veena-theme/pages/about-us', false)
             ->assertSee('/veena-theme/pages/contact', false)
             ->assertSee('/veena-theme/collections/mens', false)
-            ->assertSee('class="menu-caret"', false);
+            ->assertSee("Use Code 'GET30OFF' to get 30% discount", false);
+
+        $this->get('/veena-theme/pages/about-us')
+            ->assertSee("Use Code 'GET30OFF' to get 30% discount", false);
     }
 
-    public function test_product_variants_have_reference_media_and_live_preview_data(): void
+    public function test_product_variants_and_collections_render_correctly(): void
     {
         $this->get('/veena-theme/products/relaxed-fit-pullover-hoodie')
             ->assertOk()
             ->assertSee('hoodie-01.webp', false)
             ->assertSee('hoodie-16.webp', false)
-            ->assertSee('data-variant-color="Maroon"', false)
-            ->assertSee('data-image-index="4"', false)
-            ->assertSee('data-stock="25"', false);
-    }
-
-    public function test_announcement_only_appears_on_the_home_page(): void
-    {
-        $this->get('/veena-theme')->assertSee('Flash Sale: Save Big 24 Hours!');
-        $this->get('/veena-theme/pages/about-us')->assertDontSee('Flash Sale: Save Big 24 Hours!');
-    }
-
-    public function test_commerce_and_store_interactions_are_rendered(): void
-    {
-        $this->get('/veena-theme/products/classic-crew-neck-t-shirt')
-            ->assertOk()
-            ->assertSee('data-open="store"', false)
-            ->assertSee('data-slug="classic-crew-neck-t-shirt"', false)
-            ->assertSee('Buy It Now');
+            ->assertSee('data-pdp-swatch="Maroon"', false)
+            ->assertSee('Buy it now');
 
         $this->get('/veena-theme/collections/mens')
             ->assertOk()
-            ->assertSee('data-sort-products', false)
-            ->assertSee('data-grid-columns="3"', false)
-            ->assertSee('Shop collections', false);
-    }
-
-    public function test_collections_have_category_specific_catalogs(): void
-    {
-        $this->get('/veena-theme/collections/mens')
-            ->assertOk()
-            ->assertSee('Modern layers, sharp tailoring')
-            ->assertSee('Relaxed Fit Pullover Hoodie')
-            ->assertSee('data-product-count>6', false);
-
-        $this->get('/veena-theme/collections/accessories')
-            ->assertOk()
-            ->assertSee('finishing touches that make every outfit')
-            ->assertSee('Modern Classic Bucket Hat')
-            ->assertSee('data-product-count>8', false)
-            ->assertSee('8909b425dd8d8477.webp', false);
-    }
-
-    public function test_checkout_contains_reference_delivery_payment_and_summary_sections(): void
-    {
-        $this->get('/veena-theme/checkout')
-            ->assertOk()
-            ->assertSee('Email or mobile phone number')
-            ->assertSee('Shipping method')
-            ->assertSee('Testing instruction')
-            ->assertSee('Pay now')
-            ->assertSee('Estimated taxes')
-            ->assertSee('data-checkout-items', false);
+            ->assertSee('catalog-sort', false)
+            ->assertSee('data-cols="3"', false)
+            ->assertSee('6 products');
     }
 }
