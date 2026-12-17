@@ -15,13 +15,13 @@
         <p data-shipping-text>Add $500.00 more for free express shipping.</p>
     </header>
 
-    <section class="h-section--tight" style="padding-bottom:7rem">
-        <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(28rem,0.9fr);gap:4rem;align-items:start">
+    <section class="h-section--tight h-cart-section">
+        <div class="h-cart-layout">
             <div>
                 <div data-cart-page-items></div>
             </div>
 
-            <aside style="background:var(--color-bg-card);padding:3rem;border-radius:1rem;display:grid;gap:1.8rem">
+            <aside class="h-cart-summary">
                 <h2 style="font-size:2.2rem">Order Summary</h2>
                 <div style="display:flex;justify-content:space-between;font-size:1.45rem">
                     <span>Discount</span>
@@ -49,7 +49,7 @@
         <div class="h-section-head">
             <h2>Recommended For Your Space</h2>
         </div>
-        <div class="h-catalog-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="h-catalog-grid">
             @foreach($recommendations as $rec)
                 @include('hyper.partials.product-card', ['product' => $rec])
             @endforeach

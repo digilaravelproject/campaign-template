@@ -15,10 +15,10 @@
         <p>Questions about upholstery swatches, trade orders, or white-glove delivery? Our studio specialists reply within one business day.</p>
     </header>
 
-    <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(28rem,0.8fr);gap:4.8rem;align-items:start">
-        <form data-contact-form style="background:var(--color-bg-card);padding:3.6rem;border-radius:1rem;display:grid;gap:1.6rem">
+    <div class="h-contact-layout">
+        <form data-contact-form class="h-contact-form">
             <h2 style="font-size:2.4rem">Send a Message</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+            <div class="h-contact-fields">
                 <input type="text" required placeholder="Your name" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                 <input type="email" required placeholder="Email address" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
             </div>

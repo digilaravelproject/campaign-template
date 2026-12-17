@@ -15,6 +15,6 @@
         <p>Your curated shortlist of Hyper Garace furniture, lighting, and studio decor.</p>
     </header>
 
-    <div class="h-catalog-grid" style="grid-template-columns:repeat(4,1fr)" data-wishlist-grid></div>
+    <div class="h-catalog-grid" data-wishlist-grid></div>
 </div>
 @endsection

@@ -23,27 +23,27 @@
         <a class="h-btn h-btn--dark" href="{{ route('hyper.home') }}">Return to Storefront</a>
     </div>
 
-    <form data-checkout-form style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(30rem,0.9fr);gap:4rem;align-items:start">
+    <form data-checkout-form class="h-checkout-form">
         <div style="display:grid;gap:2.4rem">
-            <section style="background:var(--color-bg-card);padding:2.8rem;border-radius:1rem;display:grid;gap:1.4rem">
+            <section class="h-checkout-card">
                 <h2 style="font-size:2rem">1. Contact &amp; Shipping</h2>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+                <div class="h-checkout-fields h-checkout-fields--2">
                     <input type="text" required placeholder="First name" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                     <input type="text" required placeholder="Last name" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                 </div>
                 <input type="email" required placeholder="Email address for tracking" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                 <input type="text" required placeholder="Street address" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem">
+                <div class="h-checkout-fields h-checkout-fields--3">
                     <input type="text" required placeholder="City" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                     <input type="text" required placeholder="State" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                     <input type="text" required placeholder="ZIP code" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                 </div>
             </section>
 
-            <section style="background:var(--color-bg-card);padding:2.8rem;border-radius:1rem;display:grid;gap:1.4rem">
+            <section class="h-checkout-card">
                 <h2 style="font-size:2rem">2. Payment Method</h2>
                 <input type="text" required placeholder="Card number (•••• •••• •••• 4242)" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+                <div class="h-checkout-fields h-checkout-fields--2">
                     <input type="text" required placeholder="MM / YY" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                     <input type="text" required placeholder="CVC" style="height:4.6rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 1.8rem;background:#fff">
                 </div>
@@ -51,7 +51,7 @@
             </section>
         </div>
 
-        <aside style="background:var(--color-bg-card);padding:2.8rem;border-radius:1rem;display:grid;gap:1.6rem">
+        <aside class="h-checkout-summary">
             <h2 style="font-size:2rem">Order Summary</h2>
             <div data-checkout-items></div>
             <div style="display:flex;justify-content:space-between;font-size:1.8rem;font-weight:700;padding-top:1.2rem;border-top:1px solid var(--color-border)">

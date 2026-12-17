@@ -192,7 +192,7 @@
             <h2>You May Also Like</h2>
             <a class="h-text-link" href="{{ route('hyper.collection', 'all') }}">View All ›</a>
         </div>
-        <div class="h-catalog-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="h-catalog-grid">
             @foreach(array_slice($related, 0, 4, true) as $rel)
                 @include('hyper.partials.product-card', ['product' => $rel])
             @endforeach
@@ -204,7 +204,7 @@
         <div class="h-section-head">
             <h2>Recently Viewed</h2>
         </div>
-        <div class="h-catalog-grid" style="grid-template-columns:repeat(4,1fr)" data-recently-viewed data-exclude="{{ $product['slug'] }}"></div>
+        <div class="h-catalog-grid" data-recently-viewed data-exclude="{{ $product['slug'] }}"></div>
     </section>
 </div>
 @endsection

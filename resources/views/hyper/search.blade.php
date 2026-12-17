@@ -39,7 +39,7 @@
             </div>
         </div>
     @else
-        <div class="h-catalog-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:5rem">
+        <div class="h-catalog-grid" style="margin-bottom:5rem">
             @foreach($results as $prod)
                 @include('hyper.partials.product-card', ['product' => $prod])
             @endforeach

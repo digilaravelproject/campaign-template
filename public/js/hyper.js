@@ -365,8 +365,8 @@
                 `;
             } else {
                 pageContainer.innerHTML = cart.map((item, idx) => `
-                    <div class="h-cart-item" style="grid-template-columns:10rem 1fr auto auto;align-items:center">
-                        <a href="${BASE_URL}/products/${item.slug}" style="display:block"><img src="${item.image}" alt="${item.title}" loading="eager" decoding="sync" style="width:10rem;height:10rem;object-fit:cover"></a>
+                    <div class="h-cart-item h-cart-item--page">
+                        <a href="${BASE_URL}/products/${item.slug}"><img src="${item.image}" alt="${item.title}" loading="eager" decoding="sync"></a>
                         <div>
                             <a class="h-cart-item__title" style="font-size:1.7rem" href="${BASE_URL}/products/${item.slug}">${item.title}</a>
                             <div class="h-cart-item__variant">${item.variant} · ${formatMoney(item.price)} each</div>
@@ -377,7 +377,7 @@
                             <input type="text" readonly value="${item.qty}">
                             <button type="button" data-cart-inc="${idx}">+</button>
                         </div>
-                        <strong style="font-size:1.7rem;min-width:9rem;text-align:right">${formatMoney(item.price * item.qty)}</strong>
+                        <strong class="h-cart-item__total">${formatMoney(item.price * item.qty)}</strong>
                     </div>
                 `).join('');
             }
