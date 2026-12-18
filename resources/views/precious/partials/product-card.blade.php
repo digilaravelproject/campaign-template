@@ -3,7 +3,7 @@
     $hoverImg = \App\Support\PreciousCatalog::img($product['hover_image'] ?? ($product['images'][0] ?? 'files/Product3.png'));
     $hasHover = $hoverImg !== $primaryImg;
 @endphp
-<article class="pr-product-card" data-product-slug="{{ $product['slug'] }}">
+<article class="pr-product-card pr-scroll-trigger pr-animate-slide-in" data-cascade data-product-slug="{{ $product['slug'] }}">
     <div class="pr-card-media">
         <a href="{{ route('precious.product', $product['slug']) }}" class="pr-card-img-link">
             <img src="{{ $primaryImg }}" alt="{{ $product['title'] }}" class="pr-card-img-primary" loading="lazy">
@@ -25,9 +25,12 @@
                     class="pr-quick-add-btn"
                     data-quick-add="{{ $product['slug'] }}"
                     aria-label="Quick add {{ $product['title'] }}">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                    <path d="M8 3v10M3 8h10" stroke-linecap="round"/>
-                </svg>
+                <span class="pr-quick-atc-label" aria-hidden="true">{{ !empty($product['sizes']) || !empty($product['colors']) ? 'Choose options' : 'Add to cart' }}</span>
+                <span class="pr-quick-atc-icon">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M8 3v10M3 8h10" stroke-linecap="round"/>
+                    </svg>
+                </span>
             </button>
         @endif
     </div>

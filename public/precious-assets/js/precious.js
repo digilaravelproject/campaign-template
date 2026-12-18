@@ -284,6 +284,38 @@
         applyCurrencyPrices();
         renderCartUI();
 
+        // Global Scroll-Trigger Reveal (matching Shopify Adorn scroll-animations.js)
+        const scrollTriggers = Array.from(document.querySelectorAll('.pr-scroll-trigger'));
+        if (scrollTriggers.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const vh = window.innerHeight || 900;
+            scrollTriggers.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top > vh * 0.95) {
+                    el.classList.add('pr-scroll-trigger--offscreen');
+                }
+            });
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    let visibleIdx = 0;
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const target = entry.target;
+                            if (target.hasAttribute('data-cascade') && !target.style.getPropertyValue('--animation-order')) {
+                                target.style.setProperty('--animation-order', String(visibleIdx++));
+                            }
+                            target.classList.remove('pr-scroll-trigger--offscreen');
+                            io.unobserve(target);
+                        }
+                    });
+                }, { rootMargin: '0px 0px -70px 0px', threshold: 0.05 });
+                scrollTriggers.forEach((el) => {
+                    if (el.classList.contains('pr-scroll-trigger--offscreen')) io.observe(el);
+                });
+            } else {
+                scrollTriggers.forEach((el) => el.classList.remove('pr-scroll-trigger--offscreen'));
+            }
+        }
+
         // Sticky Header & Scroll To Top
         const header = document.getElementById('prHeader');
         const scrollTopBtn = document.getElementById('prScrollTop');
@@ -295,7 +327,7 @@
             scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         }
 
-        // Announcement slider
+        // Announcement slider (3000ms autoplay matching live theme)
         const annSlides = document.querySelectorAll('[data-ann-index]');
         if (annSlides.length > 1) {
             let annIdx = 0;
@@ -303,12 +335,14 @@
                 annIdx = (n + annSlides.length) % annSlides.length;
                 annSlides.forEach((s, i) => s.classList.toggle('is-active', i === annIdx));
             };
-            document.querySelector('.pr-ann-prev')?.addEventListener('click', () => showAnn(annIdx - 1));
-            document.querySelector('.pr-ann-next')?.addEventListener('click', () => showAnn(annIdx + 1));
-            setInterval(() => showAnn(annIdx + 1), 5000);
+            let annTimer = setInterval(() => showAnn(annIdx + 1), 3000);
+            const resetAnn = () => { clearInterval(annTimer); annTimer = setInterval(() => showAnn(annIdx + 1), 3000); };
+            document.querySelector('.pr-ann-prev')?.addEventListener('click', () => { showAnn(annIdx - 1); resetAnn(); });
+            document.querySelector('.pr-ann-next')?.addEventListener('click', () => { showAnn(annIdx + 1); resetAnn(); });
         }
 
-        // Hero slideshow
+        // Hero slideshow (autoplay + pause on hover)
+        const heroSection = document.getElementById('prHeroSection');
         const heroSlides = document.querySelectorAll('[data-hero-slide]');
         const heroDots = document.querySelectorAll('[data-hero-goto]');
         if (heroSlides.length > 1) {
@@ -318,18 +352,28 @@
                 heroSlides.forEach((s, i) => s.classList.toggle('is-active', i === hIdx));
                 heroDots.forEach((d, i) => d.classList.toggle('is-active', i === hIdx));
             };
-            document.getElementById('prHeroPrev')?.addEventListener('click', () => showHero(hIdx - 1));
-            document.getElementById('prHeroNext')?.addEventListener('click', () => showHero(hIdx + 1));
-            heroDots.forEach((d) => d.addEventListener('click', () => showHero(Number(d.getAttribute('data-hero-goto')))));
+            let heroTimer = setInterval(() => showHero(hIdx + 1), 4000);
+            const resetHero = () => { clearInterval(heroTimer); heroTimer = setInterval(() => showHero(hIdx + 1), 4000); };
+            heroSection?.addEventListener('mouseenter', () => clearInterval(heroTimer));
+            heroSection?.addEventListener('mouseleave', resetHero);
+            document.getElementById('prHeroPrev')?.addEventListener('click', () => { showHero(hIdx - 1); resetHero(); });
+            document.getElementById('prHeroNext')?.addEventListener('click', () => { showHero(hIdx + 1); resetHero(); });
+            heroDots.forEach((d) => d.addEventListener('click', () => { showHero(Number(d.getAttribute('data-hero-goto'))); resetHero(); }));
         }
 
-        // Expanding collection slider
+        // Expanding collection slider (click or hover)
         const expSlides = document.querySelectorAll('[data-exp-slide]');
         expSlides.forEach((slide) => {
-            slide.addEventListener('click', (e) => {
-                if (e.target.closest('a')) return;
+            const activate = () => {
                 expSlides.forEach((s) => s.classList.remove('is-expanded'));
                 slide.classList.add('is-expanded');
+            };
+            slide.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                activate();
+            });
+            slide.addEventListener('mouseenter', () => {
+                if (window.innerWidth > 640) activate();
             });
         });
 
@@ -405,9 +449,18 @@
             setInterval(tick, 1000);
         }
 
-        // Accordions (FAQ & PDP)
+        // Accordions (FAQ & PDP with exact --faq-height calculation)
+        const syncFaqHeights = () => {
+            document.querySelectorAll('[data-accordion-group] .pr-faq-a').forEach((ans) => {
+                const inner = ans.querySelector('.pr-faq-a-inner');
+                if (inner) ans.style.setProperty('--faq-height', (inner.scrollHeight + 12) + 'px');
+            });
+        };
+        syncFaqHeights();
+        window.addEventListener('resize', syncFaqHeights);
         document.querySelectorAll('[data-accordion-group] .pr-faq-q').forEach((btn) => {
             btn.addEventListener('click', () => {
+                syncFaqHeights();
                 const item = btn.closest('.pr-faq-item');
                 const wasOpen = item.classList.contains('is-open');
                 item.closest('[data-accordion-group]').querySelectorAll('.pr-faq-item').forEach((it) => {

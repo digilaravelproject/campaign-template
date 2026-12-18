@@ -69,8 +69,8 @@
                         </a>
                         <div class="pr-megamenu-panel" aria-label="Shop categories">
                             <div class="pr-megamenu-grid">
-                                @foreach($megaCollections as $mc)
-                                    <a href="{{ route('precious.collection', $mc['slug']) }}" class="pr-megamenu-card">
+                                @foreach($megaCollections as $mIdx => $mc)
+                                    <a href="{{ route('precious.collection', $mc['slug']) }}" class="pr-megamenu-card" style="--m-delay: {{ ($mIdx + 1) * 0.06 }}s;">
                                         <div class="pr-megamenu-img">
                                             <img src="{{ \App\Support\PreciousCatalog::img($mc['image']) }}" alt="{{ $mc['title'] }}" loading="lazy">
                                         </div>
@@ -100,11 +100,11 @@
                             </span>
                         </a>
                         <ul class="pr-dropdown-menu">
-                            <li><a href="{{ route('precious.home') }}">Precious (Active)</a></li>
-                            <li><a href="{{ route('precious.collection', 'new-in') }}">New Arrivals</a></li>
-                            <li><a href="{{ route('precious.collection', 'engagements') }}">Engagement Edit</a></li>
-                            <li><a href="{{ route('precious.collection', 'weddings') }}">Bridal Suite</a></li>
-                            <li><a href="{{ route('precious.about') }}">Our Story</a></li>
+                            <li style="--delay: 0.04s;"><a href="{{ route('precious.home') }}">Precious (Active)</a></li>
+                            <li style="--delay: 0.08s;"><a href="{{ route('precious.collection', 'new-in') }}">New Arrivals</a></li>
+                            <li style="--delay: 0.12s;"><a href="{{ route('precious.collection', 'engagements') }}">Engagement Edit</a></li>
+                            <li style="--delay: 0.16s;"><a href="{{ route('precious.collection', 'weddings') }}">Bridal Suite</a></li>
+                            <li style="--delay: 0.20s;"><a href="{{ route('precious.about') }}">Our Story</a></li>
                         </ul>
                     </li>
                 </ul>

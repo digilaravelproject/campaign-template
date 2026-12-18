@@ -131,6 +131,8 @@
         flex: 0 0 76%;
     }
     .pr-ig-card.is-staggered { margin-top: 0; }
+    .pr-quick-add-btn { width: 3.8rem; height: 3.8rem !important; padding: 0; justify-content: center; }
+    .pr-quick-atc-label { display: none !important; }
     .pr-countdown-heading { font-size: 3rem; }
     .pr-cd-num { font-size: 3rem; }
     .pr-countdown-timer { gap: 1rem; }

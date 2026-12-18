@@ -149,8 +149,48 @@ a {
     border-radius: var(--pr-radius);
     border: 1px solid transparent;
     cursor: pointer;
-    transition: var(--pr-transition);
+    overflow: hidden;
+    transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, transform 0.3s ease;
     text-decoration: none;
+}
+.pr-btn:hover > span {
+    animation: prMoveUpInitial 0.16s forwards, prMoveUpEnd 0.16s forwards 0.16s;
+}
+@keyframes prMoveUpInitial {
+    to { transform: translate3d(0, -105%, 0); opacity: 0; }
+}
+@keyframes prMoveUpEnd {
+    0% { transform: translate3d(0, 100%, 0); opacity: 0; }
+    100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+/* Global Live Theme Scroll Reveal & Keyframes */
+@keyframes prSlideIn {
+    0% { transform: translateY(2.2rem); opacity: 0.01; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes prFadeIn {
+    0% { opacity: 0.01; }
+    100% { opacity: 1; }
+}
+@keyframes prScaleIn {
+    0% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+.pr-scroll-trigger.pr-animate-slide-in {
+    opacity: 0.01;
+    transform: translateY(2.2rem);
+}
+.pr-scroll-trigger:not(.pr-scroll-trigger--offscreen).pr-animate-slide-in {
+    animation: prSlideIn 1.05s cubic-bezier(0, 0, 0.3, 1) forwards;
+    animation-delay: calc(var(--animation-order, 0) * 0.12s);
+}
+/* Horizontal carousels animate as a row; inner slides stay opaque for horizontal scrolling */
+[data-carousel-track] .pr-scroll-trigger.pr-animate-slide-in,
+.pr-tab-carousel-panel:not(.is-active) .pr-scroll-trigger.pr-animate-slide-in {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
 }
 .pr-btn-sm { height: 4.2rem; padding: 0 2rem; font-size: 1.4rem; }
 .pr-btn-full { width: 100%; }
@@ -424,6 +464,15 @@ a {
     align-items: center;
     gap: 1.2rem;
     text-align: center;
+    opacity: 0;
+    transform: translateY(2.8rem);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    transition-delay: var(--m-delay, 0s);
+}
+.pr-has-megamenu:hover .pr-megamenu-card,
+.pr-has-megamenu:focus-within .pr-megamenu-card {
+    opacity: 1;
+    transform: translateY(0);
 }
 .pr-megamenu-img {
     width: 100%;
@@ -473,6 +522,17 @@ a {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+}
+.pr-dropdown-menu li {
+    opacity: 0;
+    transform: translateX(-1rem);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition-delay: var(--delay, 0s);
+}
+.pr-has-dropdown:hover .pr-dropdown-menu li,
+.pr-has-dropdown:focus-within .pr-dropdown-menu li {
+    opacity: 1;
+    transform: translateX(0);
 }
 .pr-dropdown-menu a {
     display: block;
@@ -556,6 +616,18 @@ a {
     opacity: 1;
     pointer-events: auto;
     z-index: 1;
+}
+.pr-hero-slide.is-active .pr-hero-media img {
+    animation: prScaleIn 2.2s cubic-bezier(0, 0, 0.3, 1) forwards;
+}
+.pr-hero-slide.is-active .pr-hero-heading {
+    animation: prSlideIn 0.85s cubic-bezier(0, 0, 0.3, 1) 0.08s both;
+}
+.pr-hero-slide.is-active .pr-hero-text {
+    animation: prSlideIn 0.85s cubic-bezier(0, 0, 0.3, 1) 0.2s both;
+}
+.pr-hero-slide.is-active .pr-hero-btns {
+    animation: prSlideIn 0.85s cubic-bezier(0, 0, 0.3, 1) 0.32s both;
 }
 .pr-hero-media, .pr-hero-media img {
     width: 100%;
@@ -670,15 +742,35 @@ a {
 .pr-primary-col-media {
     aspect-ratio: 3 / 4;
     overflow: hidden;
+    position: relative;
+}
+.pr-primary-col-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+}
+.pr-primary-col-card:hover .pr-primary-col-media::after {
+    opacity: 1;
 }
 .pr-primary-col-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s ease;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pr-primary-col-card:hover .pr-primary-col-media img {
-    transform: scale(1.06);
+    transform: scale(1.08);
+}
+.pr-col-arrow {
+    display: inline-flex;
+    transition: transform 0.3s ease;
+}
+.pr-primary-col-card:hover .pr-col-arrow {
+    transform: translate(3px, -3px);
 }
 .pr-primary-col-label {
     display: flex;
@@ -843,6 +935,7 @@ a {
 }
 .pr-tab-carousel-panel.is-active, .pr-subcol-panel.is-active {
     display: block;
+    animation: prSlideIn 0.55s cubic-bezier(0, 0, 0.3, 1);
 }
 
 /* Generic Carousel Controls */
@@ -952,24 +1045,51 @@ a {
     position: absolute;
     right: 1.2rem;
     bottom: 1.2rem;
-    width: 4rem;
-    height: 4rem;
-    border-radius: 50%;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50rem;
     background: #ffffff;
     color: #000000;
     border: 1px solid #e6e6e6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0 1.3rem;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    z-index: 3;
+}
+.pr-quick-atc-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: var(--pr-transition);
-    z-index: 3;
+    flex-shrink: 0;
+}
+.pr-quick-atc-label {
+    writing-mode: vertical-lr;
+    transform: translateY(100%) rotate(180deg);
+    opacity: 0;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-bottom: 1.2rem;
+    transition: transform 0.3s ease, opacity 0.25s ease;
+    transition-delay: 0.08s;
 }
 .pr-quick-add-btn:hover {
+    height: 16.5rem;
     background: var(--pr-teal);
     color: #ffffff;
     border-color: var(--pr-teal);
+}
+.pr-quick-add-btn:hover .pr-quick-atc-label {
+    transform: translateY(0) rotate(180deg);
+    opacity: 1;
 }
 .pr-card-info {
     padding: 1.4rem 0 0;
@@ -1012,6 +1132,10 @@ a {
     padding: 0;
     outline: 2px solid transparent;
     outline-offset: 2px;
+    transition: transform 0.25s ease;
+}
+.pr-card-swatch:hover {
+    transform: translateY(-3px);
 }
 .pr-card-swatch.is-active {
     outline-color: #000000;
@@ -1274,11 +1398,13 @@ a {
 }
 .pr-hotspot-dot {
     position: absolute;
-    width: 2.8rem;
-    height: 2.8rem;
+    width: 3.4rem;
+    height: 3.4rem;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
-    border: 2px solid #ffffff;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1.5px solid #ffffff;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     cursor: pointer;
     z-index: 4;
     transform: translate(-50%, -50%);
@@ -1286,9 +1412,22 @@ a {
     align-items: center;
     justify-content: center;
 }
+.pr-hotspot-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+    animation: prHotspotPulse 0.8s infinite alternate ease-in-out;
+    z-index: -1;
+}
+@keyframes prHotspotPulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.32); }
+}
 .pr-hotspot-dot span {
-    width: 1rem;
-    height: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
     border-radius: 50%;
     background: #ffffff;
 }
@@ -1318,9 +1457,17 @@ a {
     background: #ffffff;
     padding: 1.8rem;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+    display: grid;
 }
-.pr-hotspot-product { display: none; }
-.pr-hotspot-product.is-active { display: block; }
+.pr-hotspot-product {
+    grid-area: 1 / 1;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pr-hotspot-product:not(.is-active) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(1.2rem);
+}
 
 /* 11. Most Loved Pieces */
 .pr-loved-grid {
@@ -1523,12 +1670,12 @@ a {
 .pr-faq-plus::after { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
 .pr-faq-item.is-open .pr-faq-plus::after { transform: translateX(-50%) rotate(90deg); opacity: 0; }
 .pr-faq-a {
-    max-height: 0;
+    max-height: var(--faq-height, 0px);
     overflow: hidden;
-    transition: max-height 0.35s ease;
+    transition: max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.pr-faq-item.is-open .pr-faq-a {
-    max-height: 45rem;
+.pr-faq-item:not(.is-open) .pr-faq-a {
+    max-height: 0px !important;
 }
 .pr-faq-a-inner {
     padding: 0 0 2rem;
@@ -2102,22 +2249,52 @@ a {
     position: fixed;
     right: 2.4rem;
     bottom: 7.4rem;
-    width: 4.6rem;
-    height: 4.6rem;
+    width: 4.8rem;
+    height: 4.8rem;
     border-radius: 50%;
-    background: var(--pr-teal);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #ffffff;
+    color: var(--pr-teal);
+    border: 1px solid var(--pr-teal);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    overflow: hidden;
     opacity: 0;
+    transform: translateY(200%);
     pointer-events: none;
-    transition: opacity 0.3s, transform 0.3s;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, color 0.35s ease;
     z-index: 35;
 }
-.pr-scroll-top.is-visible { opacity: 1; pointer-events: auto; }
+.pr-scrolltop-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--pr-teal);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+}
+.pr-scroll-top svg {
+    position: relative;
+    z-index: 1;
+    animation: prScrollBounce 1s infinite alternate linear;
+}
+.pr-scroll-top:hover {
+    color: #ffffff;
+}
+.pr-scroll-top:hover .pr-scrolltop-fill {
+    transform: scaleY(1);
+}
+@keyframes prScrollBounce {
+    0% { transform: translateY(2px); }
+    100% { transform: translateY(-3px); }
+}
+.pr-scroll-top.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
 
 @media (prefers-reduced-motion: reduce) {
     .pr-marquee-track { animation: none; }

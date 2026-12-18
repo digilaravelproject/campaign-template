@@ -80,8 +80,8 @@
                 </a>
             </div>
             <div class="pr-primary-col-grid">
-                @foreach($primaryCollections as $col)
-                    <a href="{{ route('precious.collection', $col['slug']) }}" class="pr-primary-col-card">
+                @foreach($primaryCollections as $cIdx => $col)
+                    <a href="{{ route('precious.collection', $col['slug']) }}" class="pr-primary-col-card pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: {{ $cIdx + 1 }};">
                         <div class="pr-primary-col-media">
                             <img src="{{ \App\Support\PreciousCatalog::img($col['image']) }}" alt="{{ $col['title'] }}" loading="lazy">
                         </div>
@@ -103,7 +103,7 @@
     <section class="pr-section pr-expanding-col-sec">
         <div class="pr-container">
             <div class="pr-section-header-row">
-                <h2 class="pr-sec-heading">Collection List</h2>
+                <h2 class="pr-sec-heading pr-scroll-trigger pr-animate-slide-in">Collection List</h2>
                 <a href="{{ route('precious.collections') }}" class="pr-btn pr-btn-outline-dark">
                     <span>View All</span>
                     <svg class="pr-arrow-ne" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -162,7 +162,7 @@
 
             @foreach($collectionTabs as $key => $tab)
                 <div class="pr-tab-carousel-panel {{ $loop->first ? 'is-active' : '' }}" data-col-panel="{{ $key }}">
-                    <div class="pr-carousel-wrap">
+                    <div class="pr-carousel-wrap pr-scroll-trigger pr-animate-slide-in">
                         <button type="button" class="pr-carousel-arrow pr-carousel-prev" data-carousel-prev aria-label="Previous products">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
@@ -185,9 +185,9 @@
     {{-- 5. EDITORIAL DUAL BANNER ("Diamond That Deserve You") --}}
     <section class="pr-section pr-editorial-dual-sec">
         <div class="pr-container">
-            <h2 class="pr-sec-heading pr-text-center">Diamond That Deserve You</h2>
+            <h2 class="pr-sec-heading pr-text-center pr-scroll-trigger pr-animate-slide-in">Diamond That Deserve You</h2>
             <div class="pr-editorial-dual-grid">
-                <div class="pr-editorial-card">
+                <div class="pr-editorial-card pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: 1;">
                     <img src="{{ \App\Support\PreciousCatalog::img('files/Image_3ea2384c-9e6b-4170-9abb-1ad240c2cab4.jpg') }}" alt="Sustainable Journey craftsmanship" loading="lazy">
                     <div class="pr-editorial-overlay"></div>
                     <div class="pr-editorial-info">
@@ -200,7 +200,7 @@
                         </a>
                     </div>
                 </div>
-                <div class="pr-editorial-card">
+                <div class="pr-editorial-card pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: 2;">
                     <img src="{{ \App\Support\PreciousCatalog::img('files/Image_1.jpg') }}" alt="Our Promise diamond inspection" loading="lazy">
                     <div class="pr-editorial-overlay"></div>
                     <div class="pr-editorial-info">
@@ -401,7 +401,7 @@
     {{-- 9. FEATURED COLLECTION ("Our Most Loved Pieces") --}}
     <section class="pr-section pr-loved-sec">
         <div class="pr-container">
-            <h2 class="pr-sec-heading pr-text-center">Our Most Loved Pieces</h2>
+            <h2 class="pr-sec-heading pr-text-center pr-scroll-trigger pr-animate-slide-in">Our Most Loved Pieces</h2>
             <div class="pr-loved-grid">
                 @foreach($lovedProducts as $lp)
                     @include('precious.partials.product-card', ['product' => $lp])
@@ -416,7 +416,7 @@
             <img src="{{ \App\Support\PreciousCatalog::img('files/5251814_Necklace_Hands_3840x2160_1.jpg') }}" alt="Exclusive diamond necklace sale" loading="lazy">
             <div class="pr-countdown-overlay"></div>
         </div>
-        <div class="pr-countdown-content">
+        <div class="pr-countdown-content pr-scroll-trigger pr-animate-slide-in">
             <span class="pr-countdown-eyebrow">LIMITED-TIME DEAL</span>
             <h2 class="pr-countdown-heading">Exclusive Sale - Up to 40% OFF</h2>
             <p class="pr-countdown-sub">Enjoy exclusive savings before they're gone</p>
@@ -457,14 +457,14 @@
     {{-- 12. EXPLORE DIAMONDS BY SHAPE --}}
     <section class="pr-section pr-shapes-sec">
         <div class="pr-container">
-            <h2 class="pr-sec-heading pr-text-center">Explore Diamonds by Shape</h2>
+            <h2 class="pr-sec-heading pr-text-center pr-scroll-trigger pr-animate-slide-in">Explore Diamonds by Shape</h2>
             <div class="pr-carousel-wrap">
                 <button type="button" class="pr-carousel-arrow pr-carousel-prev" data-carousel-prev aria-label="Previous shapes">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="pr-shapes-track" data-carousel-track>
-                    @foreach($diamondShapes as $shape)
-                        <a href="{{ route('precious.collection', $shape['slug']) }}" class="pr-shape-card">
+                    @foreach($diamondShapes as $sIdx => $shape)
+                        <a href="{{ route('precious.collection', $shape['slug']) }}" class="pr-shape-card pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: {{ $sIdx + 1 }};">
                             <div class="pr-shape-img">
                                 <img src="{{ \App\Support\PreciousCatalog::img($shape['image']) }}" alt="{{ $shape['name'] }} diamond shape" loading="lazy">
                             </div>
@@ -481,7 +481,7 @@
 
     {{-- 13. VIDEO BACKGROUND BANNER --}}
     <section class="pr-video-banner-sec" aria-label="Jewelry craftsmanship film">
-        <video autoplay muted loop playsinline poster="{{ \App\Support\PreciousCatalog::img('files/preview_images/0c3b286f76274682b79eab34498a0c57.thumbnail.0000000000_1920x.jpg') }}">
+        <video autoplay muted loop playsinline preload="metadata" poster="{{ \App\Support\PreciousCatalog::img('files/preview_images/0c3b286f76274682b79eab34498a0c57.thumbnail.0000000000_1920x.jpg') }}">
             <source src="{{ \App\Support\PreciousCatalog::img('videos/c/vp/0c3b286f76274682b79eab34498a0c57/0c3b286f76274682b79eab34498a0c57.HD-1080p-7.2Mbps-58780456.mp4') }}" type="video/mp4">
         </video>
     </section>
@@ -490,8 +490,8 @@
     <section class="pr-multicolumn-sec">
         <div class="pr-container">
             <div class="pr-multicolumn-grid">
-                @foreach($valueColumns as $vc)
-                    <div class="pr-multicolumn-item">
+                @foreach($valueColumns as $vIdx => $vc)
+                    <div class="pr-multicolumn-item pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: {{ $vIdx + 1 }};">
                         <div class="pr-multicolumn-icon">
                             <img src="{{ \App\Support\PreciousCatalog::img($vc['icon']) }}" alt="{{ $vc['title'] }}" loading="lazy">
                         </div>
@@ -561,17 +561,17 @@
     {{-- 17. PRODUCT VIDEO SLIDER ("Shine with Us") --}}
     <section class="pr-section pr-video-slider-sec">
         <div class="pr-container">
-            <h2 class="pr-sec-heading pr-text-center">Shine with Us</h2>
+            <h2 class="pr-sec-heading pr-text-center pr-scroll-trigger pr-animate-slide-in">Shine with Us</h2>
             <div class="pr-carousel-wrap">
                 <button type="button" class="pr-carousel-arrow pr-carousel-prev" data-carousel-prev aria-label="Previous videos">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="pr-video-track" data-carousel-track>
-                    @foreach($videoSlides as $vs)
+                    @foreach($videoSlides as $vIdx => $vs)
                         @php $vp = $vs['product']; @endphp
-                        <div class="pr-video-slide-card">
+                        <div class="pr-video-slide-card pr-scroll-trigger pr-animate-slide-in" data-cascade style="--animation-order: {{ $vIdx + 1 }};">
                             <div class="pr-video-box">
-                                <video autoplay muted loop playsinline poster="{{ \App\Support\PreciousCatalog::img($vs['poster']) }}">
+                                <video autoplay muted loop playsinline preload="metadata" poster="{{ \App\Support\PreciousCatalog::img($vs['poster']) }}">
                                     <source src="{{ \App\Support\PreciousCatalog::img($vs['video']) }}" type="video/mp4">
                                 </video>
                             </div>
@@ -626,14 +626,14 @@
     {{-- 19. SOCIAL IMAGE GALLERY ("#Jewelry – Share Your Shine") --}}
     <section class="pr-section pr-ig-gallery-sec">
         <div class="pr-container">
-            <h2 class="pr-sec-heading pr-text-center">#Jewelry &ndash; Share Your Shine</h2>
+            <h2 class="pr-sec-heading pr-text-center pr-scroll-trigger pr-animate-slide-in">#Jewelry &ndash; Share Your Shine</h2>
             <div class="pr-carousel-wrap">
                 <button type="button" class="pr-carousel-arrow pr-carousel-prev" data-carousel-prev aria-label="Previous gallery photos">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="pr-ig-track" data-carousel-track>
                     @foreach($instagramGallery as $igIdx => $ig)
-                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="pr-ig-card {{ $igIdx % 2 === 1 ? 'is-staggered' : '' }}">
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="pr-ig-card pr-scroll-trigger pr-animate-slide-in {{ $igIdx % 2 === 1 ? 'is-staggered' : '' }}" data-cascade style="--animation-order: {{ $igIdx + 1 }};">
                             <img src="{{ \App\Support\PreciousCatalog::img($ig['image']) }}" alt="{{ $ig['alt'] }}" loading="lazy">
                         </a>
                     @endforeach
