@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HyperController;
 use App\Http\Controllers\MinimalController;
+use App\Http\Controllers\PreciousController;
 use App\Http\Controllers\VeenaNewController;
 use Illuminate\Support\Facades\Route;
 
@@ -125,6 +126,43 @@ Route::prefix('veena-new')->name('veena-new.')->controller(VeenaNewController::c
     Route::get('/account', 'account')->name('account');
     Route::get('/account/login', 'account')->name('login');
     Route::get('/account/register', 'register')->name('register');
+
+    Route::fallback('fallback');
+});
+
+Route::prefix('precious')->name('precious.')->controller(PreciousController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/collections', 'collections')->name('collections');
+    Route::get('/collections/{slug}', 'collection')->name('collection');
+    Route::get('/products', fn () => redirect()->route('precious.collection', 'all'));
+    Route::get('/products/{slug}', 'product')->name('product');
+
+    Route::get('/blog', 'blog')->name('blog');
+    Route::get('/blog/{slug}', 'article')->name('article');
+    Route::get('/blogs/news', 'blog')->name('blogs.news');
+    Route::get('/blogs/news/{slug}', 'article')->name('blogs.article');
+
+    Route::get('/about', 'about')->name('about');
+    Route::get('/pages/about', 'about');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/pages/contact', 'contact');
+    Route::get('/policies/{slug}', 'policy')->name('policy');
+
+    Route::get('/search', 'search')->name('search');
+    Route::get('/api/search', 'searchSuggest')->name('api.search');
+    Route::post('/api/newsletter', 'newsletter')->name('api.newsletter');
+    Route::post('/api/contact', 'submitContact')->name('api.contact');
+
+    Route::get('/cart', 'cart')->name('cart');
+    Route::get('/checkout', 'checkout')->name('checkout');
+
+    Route::get('/account', 'account')->name('account');
+    Route::get('/account/login', 'login')->name('login');
+    Route::post('/account/login', 'doLogin')->name('login.post');
+    Route::get('/account/register', 'register')->name('register');
+    Route::post('/account/register', 'doRegister')->name('register.post');
+    Route::post('/account/logout', 'logout')->name('logout');
+    Route::get('/account/logout', 'logout');
 
     Route::fallback('fallback');
 });
