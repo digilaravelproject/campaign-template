@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Models\SmsLog;
+use App\Services\GoKwikService;
+use App\Services\SmsService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+
+class SettingController extends Controller
+{
+    /** @var array<string, string> */
+    protected static array $groupMap = [
+        'site_name' => 'general',
+        'site_tagline' => 'general',
+        'cur_sym' => 'general',
+        'cur_text' => 'general',
+        'contact_email' => 'general',
+        'contact_phone' => 'general',
+        'store_address' => 'general',
+        'cod' => 'general',
+        'cod_enabled' => 'general',
+        'guest_checkout' => 'general',
+        'user_login_mode' => 'general',
+        'free_shipping_threshold' => 'general',
+        'razorpay_enabled' => 'razorpay',
+        'razorpay_key_id' => 'razorpay',
+        'razorpay_key_secret' => 'razorpay',
+        'razorpay_webhook_secret' => 'razorpay',
+        'shiprocket_enabled' => 'shiprocket',
+        'shiprocket_email' => 'shiprocket',
+        'shiprocket_password' => 'shiprocket',
+        'shiprocket_pickup_location' => 'shiprocket',
+        'shiprocket_webhook_token' => 'shiprocket',
+        'sms_driver' => 'sms',
+        'sms_sender_id' => 'sms',
+        'sms_entity_id' => 'sms',
+        'sms_api_token' => 'sms',
+        'sms_dlt_template_id' => 'sms',
+        'sms_custom_method' => 'sms',
+        'sms_custom_url' => 'sms',
+        'sms_templates' => 'sms',
+        'otp_channel' => 'sms',
+        'gokwik_master_disabled' => 'gokwik',
+        'gokwik_enabled' => 'gokwik',
+        'gokwik_environment' => 'gokwik',
+        'gokwik_merchant_id' => 'gokwik',
+        'gokwik_app_id' => 'gokwik',
+        'gokwik_app_secret' => 'gokwik',
+        'gokwik_webhook_secret' => 'gokwik',
+        'gokwik_api_url' => 'gokwik',
+        'gokwik_checkout_js_url' => 'gokwik',
+        'kwikpass_enabled' => 'gokwik',
+        'kwikpass_pdp_base_url' => 'gokwik',
+        'kwikpass_jwt_secret' => 'gokwik',
+        'kwikpass_jwe_secret' => 'gokwik',
+        'gokwik_show_in_cart_drawer' => 'gokwik',
+        'gokwik_show_in_cart_page' => 'gokwik',
+        'gokwik_show_in_checkout' => 'gokwik',
+        'gokwik_cod_enabled' => 'gokwik',
+        'gokwik_auto_shiprocket' => 'gokwik',
+        'gokwik_send_sms' => 'gokwik',
+        'smart_cart_enabled' => 'smart_cart',
+        'smart_cart_bogo_enabled' => 'smart_cart',
+        'smart_cart_offer_type' => 'smart_cart',
+        'smart_cart_bogo_buy_qty' => 'smart_cart',
+        'smart_cart_bogo_free_qty' => 'smart_cart',
+        'smart_cart_offer_badge' => 'smart_cart',
+        'smart_cart_coupon_code' => 'smart_cart',
+        'smart_cart_upsell_enabled' => 'smart_cart',
+        'smart_cart_upsell_title' => 'smart_cart',
+        'shiprocket_auto_push' => 'shiprocket',
+    ];
+
+    /** @var array<int, string> */
+    protected static array $booleanKeys = [
+        'cod',
+        'cod_enabled',
+        'guest_checkout',
+        'razorpay_enabled',
+        'shiprocket_enabled',
+        'shiprocket_auto_push',
+        'gokwik_master_disabled',
+        'gokwik_enabled',
+        'kwikpass_enabled',
+        'gokwik_show_in_cart_drawer',
+        'gokwik_show_in_cart_page',
+        'gokwik_show_in_checkout',
+        'gokwik_cod_enabled',
+        'gokwik_auto_shiprocket',
+        'gokwik_send_sms',
+        'smart_cart_enabled',
+        'smart_cart_bogo_enabled',
+        'smart_cart_upsell_enabled',
+    ];
+
+    public function index(SmsService $smsService): View
+    {
+        $settings = Setting::query()->pluck('value', 'key')->all();
+
+        return view('admin.settings.index', [
+            'pageTitle' => 'Store Settings',
+            'settings' => $settings,
+            'smsTemplates' => $smsService->getTemplates(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'user_login_mode' => ['nullable', 'in:otp_only,password_only,both'],
+            'sms_driver' => ['nullable', 'in:log,custom,twilio'],
+            'sms_custom_method' => ['nullable', 'in:GET,POST'],
+            'otp_channel' => ['nullable', 'string', 'max:50'],
+            'gokwik_environment' => ['nullable', 'in:sandbox,production'],
+            'gokwik_api_url' => ['nullable', 'url', 'max:255'],
+            'gokwik_checkout_js_url' => ['nullable', 'url', 'max:255'],
+            'kwikpass_pdp_base_url' => ['nullable', 'url', 'max:255'],
+            'shiprocket_email' => ['nullable', 'email', 'max:150'],
+            'shiprocket_webhook_token' => ['nullable', 'string', 'max:255'],
+            'sms_custom_url' => ['nullable', 'string', 'max:1000', 'regex:/^https?:\/\/.+/i'],
+            'sms_api_token' => ['nullable', 'string', 'max:500'],
+            'sms_entity_id' => ['nullable', 'string', 'max:100'],
+            'sms_templates_items' => ['nullable', 'array'],
+            'sms_templates_items.*.key' => ['nullable', 'string', 'max:80'],
+            'sms_templates_items.*.name' => ['nullable', 'string', 'max:120'],
+            'sms_templates_items.*.template_id' => ['nullable', 'string', 'max:100'],
+            'sms_templates_items.*.message' => ['nullable', 'string', 'max:1000'],
+            'contact_email' => ['nullable', 'email', 'max:150'],
+            'free_shipping_threshold' => ['nullable', 'numeric', 'min:0'],
+            'smart_cart_offer_type' => ['nullable', 'in:bogo,free_gift_threshold,coupon_promo'],
+            'smart_cart_bogo_buy_qty' => ['nullable', 'integer', 'min:2', 'max:20'],
+            'smart_cart_bogo_free_qty' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'smart_cart_offer_badge' => ['nullable', 'string', 'max:100'],
+            'smart_cart_coupon_code' => ['nullable', 'string', 'max:50'],
+            'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
+        ], [
+            'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
+        ]);
+
+        try {
+            DB::transaction(function () use ($request): void {
+                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present']) as $key => $value) {
+                    if (! array_key_exists($key, self::$groupMap)) {
+                        continue;
+                    }
+
+                    if (in_array($key, self::$booleanKeys, true)) {
+                        $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
+                    }
+
+                    Setting::setValue($key, $value, self::$groupMap[$key]);
+                }
+
+                if ($request->boolean('sms_templates_present')) {
+                    $templates = [];
+                    foreach ((array) $request->input('sms_templates_items', []) as $item) {
+                        if (! is_array($item)) {
+                            continue;
+                        }
+                        $tplKey = trim((string) ($item['key'] ?? ''));
+                        $tplName = trim((string) ($item['name'] ?? ''));
+                        $tplId = trim((string) ($item['template_id'] ?? ''));
+                        $tplMsg = trim((string) ($item['message'] ?? ''));
+
+                        if ($tplKey === '' && $tplName === '' && $tplMsg === '') {
+                            continue;
+                        }
+
+                        if ($tplKey === '') {
+                            $tplKey = str($tplName ?: 'template_'.count($templates))->slug('_')->toString();
+                        }
+
+                        $templates[] = [
+                            'key' => $tplKey,
+                            'name' => $tplName !== '' ? $tplName : $tplKey,
+                            'template_id' => $tplId,
+                            'message' => $tplMsg,
+                            'active' => filter_var($item['active'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                        ];
+                    }
+
+                    Setting::setValue('sms_templates', json_encode($templates, JSON_UNESCAPED_UNICODE), 'sms');
+                }
+            });
+
+            if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {
+                Cache::forget('shiprocket_auth_token');
+            }
+
+            return back()->with('success', 'Settings updated successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Admin settings update failed', ['error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not update settings. Please try again.');
+        }
+    }
+
+    public function testGoKwik(GoKwikService $goKwikService): JsonResponse
+    {
+        try {
+            return response()->json($goKwikService->testConnection());
+        } catch (\Throwable $e) {
+            Log::error('GoKwik test connection failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['status' => false, 'message' => 'Connection test failed.'], 500);
+        }
+    }
+
+    public function testSms(Request $request, SmsService $smsService): JsonResponse
+    {
+        $request->validate([
+            'phone' => ['required', 'string', 'max:20'],
+            'template_key' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $phone = preg_replace('/\D+/', '', (string) $request->input('phone')) ?? '';
+        if (strlen($phone) === 10) {
+            $phone = '91'.$phone;
+        }
+
+        if (strlen($phone) < 10) {
+            return response()->json(['status' => false, 'message' => 'Please enter a valid 10-digit mobile number.'], 422);
+        }
+
+        $templateKey = (string) $request->input('template_key', 'login_otp');
+        $sent = $smsService->sendTemplate(
+            $phone,
+            $templateKey,
+            ['123456', 'TSB-TEST-1001'],
+            'Dear user, Your OTP for login is 123456. Do not share this OTP with anyone. THE SECRET BOUTIQUE'
+        );
+
+        $latestLog = SmsLog::query()->latest('id')->first();
+
+        return response()->json([
+            'status' => $sent,
+            'message' => $sent ? 'Test SMS dispatched successfully.' : 'SMS dispatch failed. Check response details below.',
+            'log' => $latestLog?->only(['provider', 'status', 'template_id', 'response_payload']),
+        ], $sent ? 200 : 422);
+    }
+}

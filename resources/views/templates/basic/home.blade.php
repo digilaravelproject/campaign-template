@@ -1,0 +1,1216 @@
+@php
+    $pageTitle = $pageTitle ?? 'Home';
+@endphp
+@extends('Template::layouts.master')
+
+@section('content')
+
+@php
+    // 1. Dynamic Banners (Customizable from Admin Panel)
+    $bannerSliders = getContent('banner.element', false, null, true);
+    if ($bannerSliders && $bannerSliders->count()) {
+        $bannerSliders = $bannerSliders->sortBy(function($item) {
+            $p = @$item->data_values->priority;
+            return ($p !== null && $p !== '') ? (int)$p : 9999;
+        });
+    }
+    $bannerContent = getContent('banner.content', true);
+
+    $firstSlider = $bannerSliders->first();
+    $heroDesktopBanner = ($firstSlider && !empty($firstSlider->data_values->slider)) 
+                            ? frontendImage('banner', $firstSlider->data_values->slider, '1584x800') 
+                            : asset('assets/templates/basic/images/hero/hero-banner.webp');
+    $heroMobileBanner  = ($firstSlider && !empty($firstSlider->data_values->mobile_slider)) 
+                            ? frontendImage('banner', $firstSlider->data_values->mobile_slider, '800x1129') 
+                            : $heroDesktopBanner;
+
+    // Dynamic Testimonials
+    $testimonialElements = getContent('testimonials.element', false, null, true);
+@endphp
+
+<!-- ==========================================================================
+     1. LUXURY EDITORIAL HERO BANNER SLIDER (MANAGEABLE PER SLIDE)
+     ========================================================================== -->
+<!-- ==========================================================================
+     1. DYNAMIC DUAL-RESPONSIVE HERO SLIDER (DESKTOP + DEDICATED MOBILE BANNERS)
+     With Admin DB Fallback & Intimate Luxury Overlay
+     ========================================================================== -->
+<section class="tsb-hero-section position-relative">
+    <div class="swiper sindHeroSwiper">
+        <div class="swiper-wrapper">
+            @php
+                // Fetch dynamic banners from Admin Panel (banner.element)
+                $dbBanners = getContent('banner.element', false, null, true);
+                if ($dbBanners && $dbBanners->count()) {
+                    $dbBanners = $dbBanners->sortBy(function($item) {
+                        $p = @$item->data_values->priority;
+                        return ($p !== null && $p !== '') ? (int)$p : 9999;
+                    });
+                }
+            @endphp
+
+            @if($dbBanners && $dbBanners->count())
+                @foreach ($dbBanners as $idx => $banner)
+                    @php
+                        $dSlider = @$banner->data_values->slider ? frontendImage('banner', $banner->data_values->slider, '1584x800') : asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp');
+                        $mSlider = @$banner->data_values->mobile_slider ? frontendImage('banner', $banner->data_values->mobile_slider, '800x1129') : $dSlider;
+                        $bLink   = @$banner->data_values->link ?: route('product.all');
+                        $bTitle  = @$banner->data_values->heading ?: ($idx === 0 ? 'Designed to Cherish' : 'Whispers of Pure');
+                        $bSub    = @$banner->data_values->subtitle ?: 'Italian lace, silk & sculpted contours made for your personal elegance.';
+                        $bBtn    = @$banner->data_values->button_text ?: 'Shop Collection';
+                    @endphp
+                    <div class="swiper-slide tsb-hero-slide">
+                        <div class="tsb-hero-bg">
+                            <a href="{{ $bLink }}" class="d-block w-100 h-100 position-relative">
+                                <picture>
+                                    <source media="(max-width: 767px)" srcset="{{ $mSlider }}">
+                                    <img src="{{ $dSlider }}" width="2400" height="1200" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}" alt="{{ $bTitle }}" class="tsb-hero-img">
+                                </picture>
+                                <div class="tsb-hero-backdrop-vignette"></div>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                {{-- Fallback Slide --}}
+                <div class="swiper-slide tsb-hero-slide">
+                    <div class="tsb-hero-bg">
+                        <a href="{{ route('product.all') }}" class="d-block w-100 h-100">
+                            <picture>
+                                <source media="(max-width: 767px)" srcset="{{ asset('assets/images/frontend/banner/6af705a54e6c41794573733.webp') }}">
+                                <img src="{{ asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp') }}" width="2400" height="1200" loading="eager" alt="Hero Banner" class="tsb-hero-img">
+                            </picture>
+                        </a>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <!-- 21st.dev Style Modern Frosted Indicator & Controls -->
+        <div class="tsb-hero-controls">
+            <div class="swiper-pagination sind-hero-pagination tsb-custom-pagination"></div>
+            <div class="tsb-hero-nav-arrows d-none d-md-flex align-items-center gap-2">
+                <button type="button" class="sind-hero-prev tsb-arrow-btn" aria-label="Previous Slide">
+                    <i class="las la-angle-left"></i>
+                </button>
+                <button type="button" class="sind-hero-next tsb-arrow-btn" aria-label="Next Slide">
+                    <i class="las la-angle-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<?php /*
+<!-- ==========================================================================
+     2. 21st.dev INSPIRED CURATED INTIMATES SHOWCASE (CATEGORY EXPLORER) [COMMENTED OUT PER USER REQUEST]
+     ========================================================================== -->
+<section class="tsb-category-section">
+    <div class="z-container">
+        
+        <!-- Luxury Editorial Section Header -->
+        <div class="tsb-cat-header text-center">
+            <span class="tsb-cat-eyebrow">CURATED SILHOUETTES</span>
+            <h2 class="tsb-cat-heading">
+                Discover our world of substance and style, tailored for your <em class="tsb-heading-em">intimate confidence</em>.
+            </h2>
+            <div class="tsb-cat-divider-gold"></div>
+        </div>
+
+        @php
+            $zestCollections = [
+                [
+                    'title' => 'Lace Tops & Camis',
+                    'count' => '18 Styles',
+                    'url'   => route('product.all', ['search' => 'top']),
+                    'image' => asset('assets/templates/basic/images/collections/collection-top.webp'),
+                    'alt'   => 'Lace Tops & Camis'
+                ],
+                [
+                    'title' => 'Sculpted Bras',
+                    'count' => '42 Styles',
+                    'url'   => route('product.by.category', 'bras'),
+                    'image' => asset('assets/templates/basic/images/collections/collection-bra.webp'),
+                    'alt'   => 'Sculpted Bras'
+                ],
+                [
+                    'title' => 'Lounge Shorts',
+                    'count' => '15 Styles',
+                    'url'   => route('product.all', ['search' => 'shorts']),
+                    'image' => asset('assets/templates/basic/images/collections/collection-shorts.webp'),
+                    'alt'   => 'Lounge Shorts'
+                ],
+                [
+                    'title' => 'Haute Swimwears',
+                    'count' => '24 Styles',
+                    'url'   => route('product.by.category', 'swim-wear'),
+                    'image' => asset('assets/templates/basic/images/collections/collection-swimwears.webp'),
+                    'alt'   => 'Haute Swimwears'
+                ],
+                [
+                    'title' => 'Seamless Leggings',
+                    'count' => '20 Styles',
+                    'url'   => route('product.by.category', 'active-wear'),
+                    'image' => asset('assets/templates/basic/images/collections/collection-legging.webp'),
+                    'alt'   => 'Seamless Leggings'
+                ],
+                [
+                    'title' => 'Intimate Accessories',
+                    'count' => '12 Styles',
+                    'url'   => route('product.by.category', 'iintimate-wear1'),
+                    'image' => asset('assets/templates/basic/images/collections/collection-accessories.webp'),
+                    'alt'   => 'Intimate Accessories'
+                ],
+            ];
+        @endphp
+
+        <div class="z-category-slider-wrapper tsb-category-slider-wrapper">
+            <div class="swiper zCategorySwiper">
+                <div class="swiper-wrapper">
+                    @foreach ($zestCollections as $col)
+                        <div class="swiper-slide">
+                            <a href="{{ $col['url'] }}" class="tsb-cat-card">
+                                <div class="tsb-cat-thumb">
+                                    <img src="{{ $col['image'] }}" alt="{{ $col['alt'] }}" width="660" height="780" loading="lazy">
+                                    <span class="tsb-cat-badge-floating">{{ $col['count'] }}</span>
+                                </div>
+                                <div class="tsb-cat-footer">
+                                    <div class="tsb-cat-meta">
+                                        <h3 class="tsb-cat-title">{{ $col['title'] }}</h3>
+                                        <span class="tsb-cat-subtext">View Collection</span>
+                                    </div>
+                                    <div class="tsb-cat-circle-btn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                                            <path d="M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M8.5 3.5L13 8L8.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Custom 21st.dev Style Floating Navigation -->
+            <button type="button" class="z-cat-nav z-cat-prev tsb-cat-arrow" aria-label="Previous categories">
+                <i class="las la-angle-left"></i>
+            </button>
+            <button type="button" class="z-cat-nav z-cat-next tsb-cat-arrow" aria-label="Next categories">
+                <i class="las la-angle-right"></i>
+            </button>
+        </div>
+
+    </div>
+</section>
+*/ ?>
+
+<!-- ==========================================================================
+     2. CIRCULAR CATEGORY NAVIGATION STRIP (FETCHED DYNAMICALLY FROM ADMIN)
+     Clean category artwork with native wave splashes and gold outline pills
+     ========================================================================== -->
+<section class="tsb-circle-categories-section">
+    <div class="z-container">
+        @php
+            try {
+                $circleCategories = App\Models\Category::whereNull('parent_id')
+                    ->orderBy('position', 'asc')
+                    ->get();
+                if ($circleCategories->isEmpty()) {
+                    $circleCategories = App\Models\Category::all();
+                }
+            } catch (\Exception $e) {
+                $circleCategories = collect();
+            }
+
+            // Authentic admin category artwork mapping
+            $fallbackMap = [
+                'bras'            => asset('assets/images/category/68ee17588d90d1760434008.png'),
+                'active-wear'     => asset('assets/images/category/68ee1774180c41760434036.png'),
+                'panties'         => asset('assets/images/category/68ee175f6a67b1760434015.png'),
+                'swim-wear'       => asset('assets/images/category/68ee176dd31141760434029.png'),
+                'iintimate-wear1' => asset('assets/images/category/68ee177a9a5181760434042.png'),
+                'night-wear1'     => asset('assets/images/category/68ee177a9a5181760434042.png'),
+                'prothesis'       => asset('assets/images/category/68ee174165d671760433985.png'),
+                'shape-wear'      => asset('assets/images/category/68ee1766955f11760434022.png'),
+            ];
+
+            if ($circleCategories->isEmpty()) {
+                $circleCategories = collect([
+                    (object)['name' => 'Bras', 'slug' => 'bras', 'image' => 'assets/images/category/68ee17588d90d1760434008.png'],
+                    (object)['name' => 'Active Wear', 'slug' => 'active-wear', 'image' => 'assets/images/category/68ee1774180c41760434036.png'],
+                    (object)['name' => 'Panties', 'slug' => 'panties', 'image' => 'assets/images/category/68ee175f6a67b1760434015.png'],
+                    (object)['name' => 'Swim Wear', 'slug' => 'swim-wear', 'image' => 'assets/images/category/68ee176dd31141760434029.png'],
+                    (object)['name' => 'Intimate Wear', 'slug' => 'iintimate-wear1', 'image' => 'assets/images/category/68ee177a9a5181760434042.png'],
+                    (object)['name' => 'Prothesis', 'slug' => 'prothesis', 'image' => 'assets/images/category/68ee174165d671760433985.png'],
+                    (object)['name' => 'Shape Wear', 'slug' => 'shape-wear', 'image' => 'assets/images/category/68ee1766955f11760434022.png'],
+                ]);
+            }
+        @endphp
+
+        <div class="tsb-circle-marquee-wrapper">
+            <div class="tsb-circle-marquee-track">
+                @for ($loopCount = 0; $loopCount < 2; $loopCount++)
+                    <div class="tsb-circle-marquee-group" @if($loopCount == 1) aria-hidden="true" @endif>
+                        @foreach ($circleCategories as $cat)
+                            @php
+                                $catName = is_object($cat) ? $cat->name : @$cat['name'];
+                                $catSlug = is_object($cat) ? $cat->slug : @$cat['slug'];
+                                
+                                $catUrl = method_exists($cat, 'shopLink') 
+                                    ? $cat->shopLink() 
+                                    : (Route::has('product.by.category') ? route('product.by.category', $catSlug) : url('products/' . $catSlug));
+
+                                // Image priority: Admin categoryImage -> fallbackMap -> icon -> default
+                                $catImg = null;
+                                if (method_exists($cat, 'categoryImage') && !empty($cat->image) && file_exists(public_path(getFilePath('category') . '/' . $cat->image))) {
+                                    $catImg = $cat->categoryImage();
+                                } elseif (isset($fallbackMap[$catSlug])) {
+                                    $catImg = $fallbackMap[$catSlug];
+                                } elseif (method_exists($cat, 'categoryIcon') && !empty($cat->icon)) {
+                                    $catImg = $cat->categoryIcon();
+                                } elseif (!empty($cat->image)) {
+                                    $catImg = getImage(getFilePath('category') . '/' . $cat->image);
+                                } else {
+                                    $catImg = asset('assets/images/category/68ee17588d90d1760434008.png');
+                                }
+                            @endphp
+
+                            <a href="{{ $catUrl }}" class="tsb-circle-cat-item">
+                                <div class="tsb-circle-avatar-wrap">
+                                    <img src="{{ $catImg }}" alt="{{ $catName }}" class="tsb-circle-img" loading="lazy">
+                                </div>
+                                <span class="tsb-circle-pill-btn">{{ $catName }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </div>
+</section>
+
+<?php /*
+<!-- ==========================================================================
+     HIDDEN PER USER REQUEST: "PSYCHEDELIC MEETS SEXY" SECTION
+     ========================================================================== -->
+<section class="z-collection-cards-section tsb-psychedelic-section">
+    <div class="z-container">
+        
+        <!-- Luxury Editorial Section Header -->
+        <div class="z-collection-header text-center">
+            <span class="z-collection-eyebrow">NEW COLLECTION</span>
+            <h2 class="z-collection-title">Psychedelic <em>Meets Sexy</em></h2>
+            <p class="z-collection-desc">When we say we want to Make Sustainability Sexy, we truly mean it. We are a team of artists and activists.</p>
+        </div>
+
+        <!-- Swiper Slider Container -->
+        <div class="tsb-psych-slider-wrapper">
+            <div class="swiper tsbPsychedelicSwiper">
+                <div class="swiper-wrapper">
+                    
+                    <!-- Slide 1: Tops -->
+                    <div class="swiper-slide">
+                        <div class="z-img-card tsb-psych-card">
+                            <a href="{{ route('product.all', ['search' => 'top']) }}" class="z-img-card-link" aria-label="Tops Collection">
+                                <div class="z-img-card-media">
+                                    <img src="{{ asset('assets/templates/basic/images/collections/collections-tops.webp') }}" 
+                                         alt="Tops - Eco-Friendly" 
+                                         loading="lazy" 
+                                         class="z-img-card-img">
+                                </div>
+                                
+                                <div class="z-img-card-overlay">
+                                    <div class="tsb-card-top-tag">
+                                        <span class="tsb-eco-pill">ECO - FRIENDLY</span>
+                                    </div>
+                                    
+                                    <div class="z-img-card-center">
+                                        <h3 class="z-img-card-heading">
+                                            <span>TOPS</span>
+                                        </h3>
+                                    </div>
+                                    
+                                    <div class="z-img-card-bottom">
+                                        <p class="z-img-card-description">Lightweight, breathable, and<br>perfect for any activity</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Flares -->
+                    <div class="swiper-slide">
+                        <div class="z-img-card tsb-psych-card">
+                            <a href="{{ route('product.all', ['search' => 'flare']) }}" class="z-img-card-link" aria-label="Flares Collection">
+                                <div class="z-img-card-media">
+                                    <img src="{{ asset('assets/templates/basic/images/collections/collections-flares.webp') }}" 
+                                         alt="Flares - Eco-Friendly" 
+                                         loading="lazy" 
+                                         class="z-img-card-img">
+                                </div>
+                                
+                                <div class="z-img-card-overlay">
+                                    <div class="tsb-card-top-tag">
+                                        <span class="tsb-eco-pill">ECO - FRIENDLY</span>
+                                    </div>
+                                    
+                                    <div class="z-img-card-center">
+                                        <h3 class="z-img-card-heading">
+                                            <span>FLARES</span>
+                                        </h3>
+                                    </div>
+                                    
+                                    <div class="z-img-card-bottom">
+                                        <p class="z-img-card-description">Lightweight, breathable, and<br>perfect for any activity</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Bikinis -->
+                    <div class="swiper-slide">
+                        <div class="z-img-card tsb-psych-card">
+                            <a href="{{ route('product.all', ['search' => 'bikini']) }}" class="z-img-card-link" aria-label="Bikinis Collection">
+                                <div class="z-img-card-media">
+                                    <img src="{{ asset('assets/templates/basic/images/collections/collections-bikinis.webp') }}" 
+                                         alt="Bikinis - Eco-Friendly" 
+                                         loading="lazy" 
+                                         class="z-img-card-img">
+                                </div>
+                                
+                                <div class="z-img-card-overlay">
+                                    <div class="tsb-card-top-tag">
+                                        <span class="tsb-eco-pill">ECO - FRIENDLY</span>
+                                    </div>
+                                    
+                                    <div class="z-img-card-center">
+                                        <h3 class="z-img-card-heading">
+                                            <span>BIKINIS</span>
+                                        </h3>
+                                    </div>
+                                    
+                                    <div class="z-img-card-bottom">
+                                        <p class="z-img-card-description">Lightweight, breathable, and<br>perfect for any activity</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Custom 21st.dev Style Floating Navigation (Desktop/Tablet) -->
+            <button type="button" class="tsb-psych-nav tsb-psych-prev" aria-label="Previous collection slide">
+                <i class="las la-angle-left"></i>
+            </button>
+            <button type="button" class="tsb-psych-nav tsb-psych-next" aria-label="Next collection slide">
+                <i class="las la-angle-right"></i>
+            </button>
+
+            <!-- Pagination Bullets (Mobile) -->
+            <div class="swiper-pagination tsb-psych-pagination d-lg-none"></div>
+        </div>
+
+    </div>
+</section>
+*/ ?>
+
+<!-- ==========================================================================
+     RECENTLY VIEWED PRODUCTS (Dynamic Session-Based)
+     ========================================================================== -->
+@if ($recentlyViewed && $recentlyViewed->count() > 0)
+<section class="ola-section tsb-recently-viewed-section d-none">
+    <div class="ola-container">
+        <div class="ola-header">
+            <h2 class="ola-title">Recently <em>Viewed</em></h2>
+            <div class="ola-nav-tabs">
+                <button type="button" class="ola-tab-btn" onclick="event.preventDefault(); clearRecentlyViewed()">
+                    <i class="las la-trash-alt me-1"></i>Clear All
+                </button>
+            </div>
+        </div>
+        
+        <div class="ola-grid ola-grid-active" id="ola-grid-recent">
+            @foreach ($recentlyViewed as $product)
+                <div class="relative group">
+                    <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+                    <button type="button" 
+                            class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center text-ink hover:bg-rose-100 hover:text-rose-600 z-10"
+                            onclick="event.preventDefault(); event.stopPropagation(); removeRecentlyViewed({{ $product->id }}, this)"
+                            aria-label="Remove from recently viewed"
+                            title="Remove">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- ==========================================================================
+     3. "OUR LATEST ARRIVALS" PRODUCT GRID (MATCHING LUXURY REFERENCE UI)
+     ========================================================================== -->
+<section class="ola-section">
+    <div class="ola-container">
+        
+        <!-- Header with Serif Title & Upper-right Nav Tabs -->
+        <div class="ola-header">
+            <h2 class="ola-title">Our Latest <em>Arrivals</em></h2>
+            <div class="ola-nav-tabs">
+                <button type="button" class="ola-tab-btn active" data-ola-target="#ola-grid-latest">NEW ARRIVALS</button>
+                <button type="button" class="ola-tab-btn" data-ola-target="#ola-grid-trending">BEST SELLERS</button>
+            </div>
+        </div>
+
+        <!-- Tab 1: NEW ARRIVALS (4 Columns Grid) -->
+        <div class="ola-grid ola-grid-active" id="ola-grid-latest">
+            @foreach ($newArrivals as $product)
+                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+            @endforeach
+        </div>
+
+        <!-- Tab 2: BEST SELLERS (4 Columns Grid) -->
+        <div class="ola-grid ola-grid-hidden" id="ola-grid-trending" style="display: none; opacity: 0;">
+            @foreach ($bestSellers as $product)
+                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+            @endforeach
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- ==========================================================================
+     8. SCROLLING MARQUEE ("ONLINE SUPPORT ——— FLEXIBLE PAYMENT...")
+     ========================================================================== -->
+<style>
+    .z-marquee-bar {
+        padding: 28px 0 !important;
+        margin-bottom: 0 !important;
+    }
+    .z-marquee-bar .z-marquee-text {
+        font-size: 18px !important;
+        letter-spacing: 0.14em !important;
+    }
+</style>
+<div class="z-marquee-bar">
+    <div class="z-marquee-track">
+        <div class="z-marquee-item">
+            <span class="z-marquee-text">ONLINE SUPPORT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">FLEXIBLE PAYMENT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">FREE SHIPPING</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">EASY REFUND</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">ONLINE SUPPORT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">FLEXIBLE PAYMENT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">FREE SHIPPING</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">EASY REFUND</span>
+            <span class="z-marquee-line"></span>
+        </div>
+        <div class="z-marquee-item" aria-hidden="true">
+            <span class="z-marquee-text">ONLINE SUPPORT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">FLEXIBLE PAYMENT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">FREE SHIPPING</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">EASY REFUND</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">ONLINE SUPPORT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">FLEXIBLE PAYMENT</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text">FREE SHIPPING</span>
+            <span class="z-marquee-line"></span>
+            <span class="z-marquee-text is-italic">EASY REFUND</span>
+            <span class="z-marquee-line"></span>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     12. PROMOTIONAL PRODUCT OFFER BANNER (HAUTE COUTURE EDITORIAL - ADMIN MANAGEABLE)
+     Inspired by Life Shine, Swiss Beauty & Luvlette Luxe Lingerie Banners
+     ========================================================================== -->
+@php
+    $homeOfferBanner = $offerBanner ?? \App\Models\Banner::placement('home_offer')->active()->ordered()->first();
+    $fallbackOfferImg = file_exists(public_path('assets/images/offer_banner/home_offer_banner.jpg'))
+        ? asset('assets/images/offer_banner/home_offer_banner.jpg')
+        : null;
+
+    $offerDesktopImg = !empty($homeOfferBanner?->desktop_image)
+        ? asset($homeOfferBanner->desktop_image)
+        : $fallbackOfferImg;
+    $offerMobileImg = !empty($homeOfferBanner?->mobile_image)
+        ? asset($homeOfferBanner->mobile_image)
+        : $offerDesktopImg;
+
+    $offerHeading = $homeOfferBanner?->title ?: 'Special Offer';
+    $offerBtnLink = $homeOfferBanner?->link ?: route('product.all');
+    $offerWidth = $homeOfferBanner?->width ?: '100%';
+    $offerHeight = $homeOfferBanner?->height ?: '400px';
+@endphp
+
+@if ($offerDesktopImg)
+<section class="tsb-promo-offer-section px-0" style="width: 100%; overflow: hidden; margin-top: 0 !important; padding: 0 !important;">
+    <div class="tsb-offer-full-graphic-banner" style="border-radius: 0 !important; border: none !important; box-shadow: none !important; margin: 0 auto !important; width: {{ $offerWidth }}; max-width: 100%;">
+        <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
+            <picture>
+                @if ($offerMobileImg)
+                    <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
+                @endif
+                <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img" style="--tsb-offer-height: {{ $offerHeight }}; border-radius: 0 !important; display: block; width: 100%; object-fit: cover; object-position: center 20%;">
+            </picture>
+        </a>
+    </div>
+</section>
+@endif
+
+
+<!-- ==========================================================================
+     14. "MUST-HAVE TRENDS" CAROUSEL SLIDER (21ST HAUTE COUTURE INTIMATE EDIT)
+     ========================================================================== -->
+<section class="ola-section tsb-trends-section">
+    <div class="ola-container">
+        
+        <!-- Header: Must-Have Trends with Modern 21st.dev Architecture -->
+        <div class="ola-header tsb-trends-header">
+            <div class="tsb-trends-header-left">
+                <span class="tsb-section-pill"><span class="tsb-pill-dot"></span> EDITORIAL CURATION 2026</span>
+                <h2 class="ola-title">Must-Have <span>Intimate Trends</span></h2>
+                <p class="tsb-trends-subtitle">Our most-coveted silhouettes — handcrafted with Italian lace, sculpting contours &amp; whisper-soft fabrics.</p>
+            </div>
+            <div class="tsb-trends-header-right">
+                <a href="{{ route('product.all') }}" class="tsb-header-action-btn" style="text-decoration: none;">
+                    <span>EXPLORE ALL TRENDS</span>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Swiper Carousel with 4 Cards per View -->
+        <div class="position-relative">
+            <div class="swiper mustHaveSwiper">
+                <div class="swiper-wrapper">
+                    @foreach ($bestSellingProducts ?? $featuredProducts ?? $latestProducts ?? collect() as $product)
+                        <div class="swiper-slide">
+                            <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Circular Haute Couture Navigation Buttons -->
+            <button type="button" class="must-nav-btn must-prev" aria-label="Previous trends">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="must-nav-btn must-next" aria-label="Next trends">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+
+    </div>
+</section>
+
+
+
+
+
+<!-- ==========================================================================
+     CLIENT REVIEWS & TESTIMONIALS (SLEEK COMPACT AUTO-SLIDER - ABOVE FOOTER)
+     ========================================================================== -->
+<style>
+    .tsb-v2-reviews {
+        background: transparent;
+        padding: 20px 0 16px;
+        font-family: inherit;
+        overflow: hidden;
+    }
+
+    .tsb-v2-reviews-header {
+        text-align: center;
+        max-width: 560px;
+        margin: 0 auto 24px;
+    }
+
+    .tsb-v2-reviews-eyebrow {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #7a1c24;
+        margin-bottom: 6px;
+    }
+
+    .tsb-v2-reviews-title {
+        font-size: clamp(24px, 2.6vw, 30px);
+        font-weight: 600;
+        color: #18181b;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.01em;
+    }
+
+    .tsb-v2-reviews-title span {
+        color: #7a1c24;
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .tsb-v2-slider-wrap {
+        width: 100%;
+        overflow: hidden;
+        padding: 8px 0 16px;
+        mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    }
+
+    .tsb-v2-slider-track {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+        animation: tsbReviewsSlide 38s linear infinite;
+    }
+
+    .tsb-v2-slider-wrap:hover .tsb-v2-slider-track {
+        animation-play-state: paused;
+    }
+
+    @keyframes tsbReviewsSlide {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    .tsb-v2-review-card {
+        width: 330px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tsb-v2-review-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+    }
+
+    .tsb-v2-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .tsb-v2-author-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tsb-v2-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #fdf2f4;
+        color: #7a1c24;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(122, 28, 36, 0.12);
+    }
+
+    .tsb-v2-author-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #18181b;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .tsb-v2-author-loc {
+        font-size: 11.5px;
+        color: #71717a;
+    }
+
+    .tsb-v2-card-stars {
+        color: #d97706;
+        font-size: 13px;
+        display: inline-flex;
+        gap: 1px;
+        flex-shrink: 0;
+    }
+
+    .tsb-v2-quote {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #3f3f46;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    @media (max-width: 767px) {
+        .tsb-v2-reviews {
+            padding: 16px 0 10px;
+        }
+        .tsb-v2-review-card {
+            width: 280px;
+            padding: 16px;
+        }
+    }
+</style>
+
+<section class="tsb-v2-reviews">
+    <div class="container">
+        <div class="tsb-v2-reviews-header">
+            <span class="tsb-v2-reviews-eyebrow">CLIENT REVIEWS &amp; LOVE NOTES</span>
+            <h2 class="tsb-v2-reviews-title">Voices of <span>Pure Elegance</span></h2>
+        </div>
+    </div>
+
+    @php
+        $defaultTestimonials = [
+            [
+                'name' => 'Sneha R.',
+                'designation' => 'Mumbai',
+                'text' => 'The fabrics and silhouettes are simply breathtaking. Comfort and luxury feel truly like a second skin.'
+            ],
+            [
+                'name' => 'Riya V.',
+                'designation' => 'New Delhi',
+                'text' => 'Fast delivery and genuinely discreet luxury packaging. The fits are so comfortable and flattering!'
+            ],
+            [
+                'name' => 'Priya M.',
+                'designation' => 'Bengaluru',
+                'text' => 'Finally a luxury boutique in India that understands authentic feminine elegance without pinching or stiffness.'
+            ],
+            [
+                'name' => 'Ananya K.',
+                'designation' => 'Pune',
+                'text' => 'Ordered the shapewear and lace bra set—super soft material and zero visible lines under fitted dresses.'
+            ],
+            [
+                'name' => 'Meera S.',
+                'designation' => 'Hyderabad',
+                'text' => 'Loved the plain unbranded parcel and premium quality. Already recommended The Secret Boutique to my friends.'
+            ],
+            [
+                'name' => 'Kavya D.',
+                'designation' => 'Chennai',
+                'text' => 'Size guide was spot on and customer support helped me pick the perfect fit. Worth every rupee.'
+            ],
+            [
+                'name' => 'Nisha T.',
+                'designation' => 'Ahmedabad',
+                'text' => 'The satin nightwear feels effortless and elegant. Packaging was 100% discreet as promised.'
+            ],
+        ];
+
+        $displayTestis = ($testimonialElements && $testimonialElements->count() > 0)
+                            ? $testimonialElements
+                            : collect($defaultTestimonials);
+    @endphp
+
+    <div class="tsb-v2-slider-wrap">
+        <div class="tsb-v2-slider-track">
+            @for ($loopPass = 0; $loopPass < 2; $loopPass++)
+                @foreach ($displayTestis as $testi)
+                    @php
+                        $tName = is_array($testi) ? $testi['name'] : @$testi->data_values->name;
+                        $tDesignation = is_array($testi) ? $testi['designation'] : @$testi->data_values->designation;
+                        $tText = is_array($testi) ? $testi['text'] : @$testi->data_values->testimonial_text;
+
+                        $parts = explode(' ', trim($tName ?: 'Client'));
+                        $initials = count($parts) >= 2
+                            ? strtoupper(substr($parts[0], 0, 1) . substr($parts[count($parts) - 1], 0, 1))
+                            : strtoupper(substr($parts[0], 0, 2));
+                    @endphp
+                    <div class="tsb-v2-review-card">
+                        <div class="tsb-v2-card-top">
+                            <div class="tsb-v2-author-left">
+                                <div class="tsb-v2-avatar">{{ $initials }}</div>
+                                <div>
+                                    <h4 class="tsb-v2-author-name">{{ __($tName ?: 'Client Name') }}</h4>
+                                    <div class="tsb-v2-author-loc">{{ __($tDesignation ?: 'India') }}</div>
+                                </div>
+                            </div>
+                            <div class="tsb-v2-card-stars">
+                                <i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i>
+                            </div>
+                        </div>
+                        <p class="tsb-v2-quote">“{{ __($tText) }}”</p>
+                    </div>
+                @endforeach
+            @endfor
+        </div>
+    </div>
+</section>
+
+@push('script')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Hero Swiper
+    if (typeof Swiper !== 'undefined') {
+        new Swiper('.z-hero-swiper', {
+            loop: true,
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+            },
+            effect: 'fade',
+            fadeEffect: { crossFade: true },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+        });
+    }
+
+    // Sticky header detection
+    const header = document.querySelector('.tsb-header');
+    function checkStickyHeader() {
+        if (!header) return;
+        const scrollY = window.scrollY || window.pageYOffset;
+        if (scrollY > 40) {
+            header.classList.add('is-sticky');
+        } else {
+            header.classList.remove('is-sticky');
+        }
+    }
+    window.addEventListener('scroll', checkStickyHeader, { passive: true });
+    checkStickyHeader();
+
+    // Hero Luxury Swiper Slider (Fade transition, autoplay, touch swipe)
+    if (document.querySelector('.sindHeroSwiper')) {
+        new Swiper('.sindHeroSwiper', {
+            loop: true,
+            effect: 'fade',
+            fadeEffect: { crossFade: true },
+            speed: 800,
+            autoplay: {
+                delay: 6000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true
+            },
+            pagination: {
+                el: '.sind-hero-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.sind-hero-next',
+                prevEl: '.sind-hero-prev',
+            },
+        });
+    }
+
+    // Collection Responsive Swiper Slider (6 on Desktop, 3 on Tablet, 2 on Mobile)
+    if (document.querySelector('.zCategorySwiper')) {
+        new Swiper('.zCategorySwiper', {
+            slidesPerView: 6,
+            spaceBetween: 14,
+            grabCursor: true,
+            navigation: {
+                nextEl: '.z-cat-next',
+                prevEl: '.z-cat-prev',
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 2,
+                    spaceBetween: 10,
+                },
+                576: {
+                    slidesPerView: 3,
+                    spaceBetween: 12,
+                },
+                992: {
+                    slidesPerView: 4,
+                    spaceBetween: 14,
+                },
+                1200: {
+                    slidesPerView: 6,
+                    spaceBetween: 14,
+                },
+            },
+        });
+    }
+
+    // Psychedelic Meets Sexy Swiper Slider (Mobile: 1.72 slides peek 3/4th, Desktop: 3 cards)
+    if (document.querySelector('.tsbPsychedelicSwiper') && typeof Swiper !== 'undefined') {
+        const psychSwiper = new Swiper('.tsbPsychedelicSwiper', {
+            slidesPerView: 3,
+            spaceBetween: 24,
+            grabCursor: true,
+            simulateTouch: true,
+            touchEventsTarget: 'wrapper',
+            touchRatio: 1,
+            touchAngle: 45,
+            threshold: 5,
+            followFinger: true,
+            allowTouchMove: true,
+            slideToClickedSlide: false,
+            preventClicks: true,
+            preventClicksPropagation: true,
+            touchStartPreventDefault: false,
+            pagination: {
+                el: '.tsb-psych-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.tsb-psych-next',
+                prevEl: '.tsb-psych-prev',
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 1.72,
+                    spaceBetween: 12,
+                },
+                480: {
+                    slidesPerView: 1.75,
+                    spaceBetween: 14,
+                },
+                640: {
+                    slidesPerView: 2.2,
+                    spaceBetween: 16,
+                },
+                768: {
+                    slidesPerView: 2.5,
+                    spaceBetween: 18,
+                },
+                992: {
+                    slidesPerView: 3,
+                    spaceBetween: 24,
+                }
+            }
+        });
+
+        // On mobile, tapping on a peeking non-active card smoothly slides to it instead of navigating away
+        document.querySelectorAll('.tsbPsychedelicSwiper .swiper-slide a').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                if (window.innerWidth >= 768) return; // Desktop links work normally
+                const slide = this.closest('.swiper-slide');
+                if (slide && !slide.classList.contains('swiper-slide-active')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const allSlides = Array.from(slide.parentNode.children);
+                    const targetIdx = allSlides.indexOf(slide);
+                    if (targetIdx !== -1) {
+                        psychSwiper.slideTo(targetIdx);
+                    }
+                }
+            });
+        });
+    }
+
+    // Product Color Swatch Hover & Click Image Swapping
+    const allSwatches = document.querySelectorAll('.z-swatch');
+    allSwatches.forEach(function(swatch) {
+        function switchColor() {
+            const card = swatch.closest('.z-card');
+            if (!card) return;
+            const frontImg = card.querySelector('.front-img');
+            const targetSrc = swatch.getAttribute('data-color-img');
+            
+            // Highlight active swatch
+            const cardSwatches = card.querySelectorAll('.z-swatch');
+            cardSwatches.forEach(s => s.classList.remove('is-active'));
+            swatch.classList.add('is-active');
+
+            // Smooth image transition
+            if (frontImg && targetSrc && frontImg.src !== targetSrc) {
+                frontImg.style.opacity = '0.4';
+                setTimeout(() => {
+                    frontImg.src = targetSrc;
+                    frontImg.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        swatch.addEventListener('mouseenter', switchColor);
+        swatch.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            switchColor();
+        });
+    });
+
+    // Tabs switching for Our Latest Arrivals (NEW ARRIVALS / BEST SELLERS)
+    const olaTabBtns = document.querySelectorAll('.ola-tab-btn');
+    olaTabBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            olaTabBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const targetId = this.getAttribute('data-ola-target');
+            document.querySelectorAll('.ola-grid').forEach(function(g) {
+                g.classList.add('ola-grid-hidden');
+                g.classList.remove('ola-grid-active');
+                g.style.display = 'none';
+                g.style.opacity = '0';
+            });
+            const activeGrid = document.querySelector(targetId);
+            if (activeGrid) {
+                activeGrid.classList.remove('ola-grid-hidden');
+                activeGrid.classList.add('ola-grid-active');
+                activeGrid.style.display = 'grid';
+                setTimeout(() => {
+                    activeGrid.style.opacity = '1';
+                }, 20);
+            }
+        });
+    });
+
+    // Swatches image switching for .ola-swatch-dot
+    const olaSwatches = document.querySelectorAll('.ola-swatch-dot');
+    olaSwatches.forEach(function(dot) {
+        function switchDotColor() {
+            const card = dot.closest('.ola-card');
+            if (!card) return;
+            const frontImg = card.querySelector('.front-img');
+            const targetSrc = dot.getAttribute('data-color-img');
+            
+            const cardDots = card.querySelectorAll('.ola-swatch-dot');
+            cardDots.forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+
+            if (frontImg && targetSrc && frontImg.src !== targetSrc) {
+                frontImg.style.opacity = '0.4';
+                setTimeout(() => {
+                    frontImg.src = targetSrc;
+                    frontImg.style.opacity = '1';
+                }, 100);
+            }
+        }
+        dot.addEventListener('mouseenter', switchDotColor);
+        dot.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            switchDotColor();
+        });
+    });
+
+    // Must-Have Trends Carousel Slider
+    if (document.querySelector('.mustHaveSwiper') && typeof Swiper !== 'undefined') {
+        new Swiper('.mustHaveSwiper', {
+            slidesPerView: 4,
+            spaceBetween: 8,
+            navigation: {
+                nextEl: '.must-next',
+                prevEl: '.must-prev',
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 2,
+                    spaceBetween: 6,
+                },
+                768: {
+                    slidesPerView: 3,
+                    spaceBetween: 8,
+                },
+                1100: {
+                    slidesPerView: 4,
+                    spaceBetween: 8,
+                },
+            },
+        });
+    }
+
+    // Recently Viewed - Remove single product
+    window.removeRecentlyViewed = function(productId, btnEl) {
+        if (!confirm('Remove from recently viewed?')) return;
+        
+        const card = btnEl.closest('.relative');
+        if (card) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(20px)';
+            card.style.transition = 'opacity 0.3s, transform 0.3s';
+        }
+
+        fetch('{{ route("recently-viewed.remove") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+            body: JSON.stringify({ product_id: productId }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status && card) {
+                card.remove();
+                // Check if grid is empty
+                const grid = document.getElementById('ola-grid-recent');
+                if (grid && grid.children.length === 0) {
+                    grid.closest('.tsb-recently-viewed-section')?.remove();
+                }
+            }
+        })
+        .catch(err => console.error('Remove recently viewed failed:', err));
+    };
+
+    // Recently Viewed - Clear all
+    window.clearRecentlyViewed = function() {
+        if (!confirm('Clear all recently viewed products?')) return;
+
+        const section = document.querySelector('.tsb-recently-viewed-section');
+        if (section) {
+            section.style.opacity = '0';
+            section.style.transition = 'opacity 0.3s';
+        }
+
+        fetch('{{ route("recently-viewed.clear") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status && section) {
+                section.remove();
+            }
+        })
+        .catch(err => console.error('Clear recently viewed failed:', err));
+    };
+
+});
+</script>
+@endpush
+
+@endsection
+
+@push('style-lib')
+<link rel="stylesheet" href="{{ asset($activeTemplateTrue . 'css/shopify-products.css') }}?v={{ time() }}">
+@endpush
