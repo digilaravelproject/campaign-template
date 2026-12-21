@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Offer extends Model
 {
+    use BelongsToTheme;
+
     protected $fillable = [
         'name',
+        'theme_slug',
         'discount_type',
         'amount',
         'starts_at',

@@ -8,6 +8,7 @@ use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BrandController extends Controller
@@ -28,7 +29,7 @@ class BrandController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'slug' => ['nullable', 'string', 'max:150', 'unique:brands,slug'],
+            'slug' => ['nullable', 'string', 'max:150', Rule::unique('brands', 'slug')->where('theme_slug', app(\App\Support\ThemeContext::class)->current())],
             'logo_file' => ['nullable', 'image', 'max:2048'],
         ]);
 
@@ -65,7 +66,7 @@ class BrandController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'slug' => ['nullable', 'string', 'max:150', 'unique:brands,slug,'.$brand->id],
+            'slug' => ['nullable', 'string', 'max:150', Rule::unique('brands', 'slug')->where('theme_slug', app(\App\Support\ThemeContext::class)->current())->ignore($brand->id)],
             'logo_file' => ['nullable', 'image', 'max:2048'],
         ]);
 

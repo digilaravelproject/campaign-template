@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Support\ThemeContext;
+use App\Support\ThemeRegistry;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(ThemeContext::class);
         if (! class_exists('Status')) {
             class_alias(Status::class, 'Status');
         }
@@ -47,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.admin', function ($view) {
             $data = $view->getData();
+
+            $view->with('adminThemes', ThemeRegistry::themes());
+            $view->with('activeAdminTheme', app(ThemeContext::class)->current() ?? array_key_first(ThemeRegistry::themes()));
 
             if (! array_key_exists('lowStockCount', $data)) {
                 $view->with('lowStockCount', Schema::hasTable('products')

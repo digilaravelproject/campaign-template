@@ -8,6 +8,7 @@ use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -39,7 +40,7 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'slug' => ['nullable', 'string', 'max:150', 'unique:categories,slug'],
+            'slug' => ['nullable', 'string', 'max:150', Rule::unique('categories', 'slug')->where('theme_slug', app(\App\Support\ThemeContext::class)->current())],
             'parent_id' => ['nullable', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer'],
@@ -98,7 +99,7 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'slug' => ['nullable', 'string', 'max:150', 'unique:categories,slug,'.$category->id],
+            'slug' => ['nullable', 'string', 'max:150', Rule::unique('categories', 'slug')->where('theme_slug', app(\App\Support\ThemeContext::class)->current())->ignore($category->id)],
             'parent_id' => ['nullable', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer'],

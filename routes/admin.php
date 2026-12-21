@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\ThemeAppearanceController;
+use App\Http\Controllers\Admin\ThemeContextController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -24,8 +25,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('login/send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:6,1')->name('login.send_otp');
     Route::post('login/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('login.verify_otp');
 
-    Route::middleware('auth:admin')->group(function () {
+    Route::middleware(['auth:admin', 'admin.theme'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::post('theme-context', [ThemeContextController::class, 'update'])->name('theme_context.update');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('stats/refresh', [DashboardController::class, 'refreshStats'])->name('dashboard.stats_refresh');
 

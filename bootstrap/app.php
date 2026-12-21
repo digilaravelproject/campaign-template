@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'theme.customize' => \App\Http\Middleware\ApplyThemeCustomization::class,
+            'admin.theme' => \App\Http\Middleware\SetAdminTheme::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [
