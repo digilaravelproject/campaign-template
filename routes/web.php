@@ -158,7 +158,7 @@ require __DIR__.'/admin.php';
 // Brand Products (keep near bottom so it doesn't shadow static routes)
 Route::get('/{slug}/products', [ProductController::class, 'productsByBrand'])->name('product.by.brand');
 
-Route::prefix('hyper')->name('hyper.')->controller(HyperController::class)->group(function () {
+Route::prefix('hyper')->name('hyper.')->middleware('theme.customize:hyper')->controller(HyperController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/collections', 'collections')->name('collections');
     Route::get('/collections/{slug}', 'collection')->name('collection');
@@ -214,7 +214,7 @@ Route::prefix('hyper')->name('hyper.')->controller(HyperController::class)->grou
 
 Route::redirect('/veena-theme/products', '/veena-theme/collections/best-selling');
 
-Route::prefix('minimal')->name('minimal.')->controller(MinimalController::class)->group(function () {
+Route::prefix('minimal')->name('minimal.')->middleware('theme.customize:minimal')->controller(MinimalController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/collections', 'collections')->name('collections');
     Route::get('/collections/{slug}', 'collection')->name('collection');
@@ -246,7 +246,7 @@ Route::prefix('minimal')->name('minimal.')->controller(MinimalController::class)
     Route::fallback('fallback');
 });
 
-Route::prefix('veena-new')->name('veena-new.')->controller(VeenaNewController::class)->group(function () {
+Route::prefix('veena-new')->name('veena-new.')->middleware('theme.customize:veena-new')->controller(VeenaNewController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/collections', 'collections')->name('collections');
     Route::get('/collections/{slug}', 'collection')->name('collection');
@@ -278,7 +278,7 @@ Route::prefix('veena-new')->name('veena-new.')->controller(VeenaNewController::c
     Route::fallback('fallback');
 });
 
-Route::prefix('precious')->name('precious.')->controller(PreciousController::class)->group(function () {
+Route::prefix('precious')->name('precious.')->middleware('theme.customize:precious')->controller(PreciousController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/collections', 'collections')->name('collections');
     Route::get('/collections/{slug}', 'collection')->name('collection');

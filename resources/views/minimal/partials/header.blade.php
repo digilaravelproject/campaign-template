@@ -9,7 +9,7 @@
 @endphp
 
 <!-- Announcement Bar -->
-<div class="announcement_bar_wrapper color-scheme-1" id="AnnouncementBar">
+<div class="announcement_bar_wrapper color-scheme-1" id="AnnouncementBar" data-theme-section-id="theme-header">
     <div class="announcement_bar_box full_width">
         <div class="announcement_bar_inner">
             <div class="container">
@@ -25,7 +25,7 @@
 </div>
 
 <!-- Main Header -->
-<div class="main-header-section">
+<div class="main-header-section" data-theme-section-id="theme-header">
     <main-header class="{{ $headerClasses }}" style="--top-spacing: 0px;">
         <div class="{{ $wrapperClasses }}" data-minimal-header>
             <div class="container header-full_width">

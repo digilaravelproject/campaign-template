@@ -1,4 +1,4 @@
-<footer class="main_footer_wrapper social_position--newsletter color-scheme-4 fixed_reveal fixed_reveal_off fixed_reveal--mobile_false nav_f_p--bottom">
+<footer class="main_footer_wrapper social_position--newsletter color-scheme-4 fixed_reveal fixed_reveal_off fixed_reveal--mobile_false nav_f_p--bottom" data-theme-section-id="theme-footer">
     <div class="footer_flow">
         <div class="footer_newsletter_wrapper fn-true fn--top fn--logo_col">
             <div class="container">

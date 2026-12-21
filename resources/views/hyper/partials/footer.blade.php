@@ -1,5 +1,5 @@
 <!-- Contact Icon Strip -->
-<section class="h-contact-strip" aria-label="Store contact highlights">
+<section class="h-contact-strip" aria-label="Store contact highlights" data-theme-section-id="theme-footer">
     <div class="hyper-container">
         <div class="h-contact-strip__grid">
             <div class="h-contact-strip__item">
@@ -46,7 +46,7 @@
 </section>
 
 <!-- Main Footer -->
-<footer class="h-footer">
+<footer class="h-footer" data-theme-section-id="theme-footer">
     <div class="hyper-container">
         <div class="h-footer__top">
             <div class="h-footer__newsletter">

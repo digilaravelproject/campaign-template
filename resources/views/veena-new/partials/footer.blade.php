@@ -2,7 +2,7 @@
     $logos = \App\Support\VeenaNewCatalog::logos();
 @endphp
 
-<footer class="vn-footer">
+<footer class="vn-footer" data-theme-section-id="theme-footer">
     {{-- Top Bar: Socials | Logo | Phone --}}
     <div class="vn-footer__top">
         <div class="page-width">

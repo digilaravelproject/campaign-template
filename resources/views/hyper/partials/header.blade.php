@@ -5,7 +5,7 @@
 @endphp
 
 <!-- Top Announcement Bar (#1D349A) -->
-<div class="h-topbar">
+<div class="h-topbar" data-theme-section-id="theme-header">
     <div class="hyper-container h-topbar__inner">
         <nav class="h-topbar__links" aria-label="Support links">
             <a href="{{ route('hyper.faqs') }}">Help Center</a>
@@ -42,7 +42,7 @@
 </div>
 
 <!-- Sticky Main Header -->
-<header class="h-header" data-sticky-header>
+<header class="h-header" data-sticky-header data-theme-section-id="theme-header">
     <div class="hyper-container">
         <div class="h-header__top">
             <div class="h-header__brand">

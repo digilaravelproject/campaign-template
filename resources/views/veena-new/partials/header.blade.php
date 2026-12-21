@@ -6,7 +6,7 @@
 @endphp
 
 {{-- Announcement Bar --}}
-<div class="vn-announcement" role="region" aria-label="Announcement">
+<div class="vn-announcement" role="region" aria-label="Announcement" data-theme-section-id="theme-header">
     <div class="page-width vn-announcement__inner">
         <button type="button" id="vnAnnPrev" class="vn-announcement__btn" aria-label="Previous announcement">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -23,7 +23,7 @@
 </div>
 
 {{-- Main Sticky Header --}}
-<header id="vnHeaderWrap" class="vn-header-wrap">
+<header id="vnHeaderWrap" class="vn-header-wrap" data-theme-section-id="theme-header">
     <div class="page-width">
         <div class="vn-header">
             {{-- Left Navigation --}}

@@ -1,4 +1,4 @@
-<footer class="pr-footer">
+<footer class="pr-footer" data-theme-section-id="theme-footer">
     <div class="pr-footer-main">
         <div class="pr-footer-grid">
             <div class="pr-footer-col">

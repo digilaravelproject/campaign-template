@@ -9,7 +9,7 @@
     ];
 @endphp
 
-<div class="pr-announcement-bar" role="region" aria-label="Promotional announcements">
+<div class="pr-announcement-bar" role="region" aria-label="Promotional announcements" data-theme-section-id="theme-header">
     <div class="pr-announcement-container">
         <div class="pr-announcement-slider" id="prAnnouncementSlider">
             <button type="button" class="pr-ann-btn pr-ann-prev" aria-label="Previous announcement">
@@ -42,7 +42,7 @@
     </div>
 </div>
 
-<header class="pr-section-header {{ $isHome ? 'is-overlay-home' : 'is-solid-header' }}" id="prHeader">
+<header class="pr-section-header {{ $isHome ? 'is-overlay-home' : 'is-solid-header' }}" id="prHeader" data-theme-section-id="theme-header">
     <div class="pr-header-wrapper">
         <div class="pr-header-inner">
             <button type="button" class="pr-mobile-menu-btn" id="prMobileMenuBtn" aria-label="Open menu" aria-expanded="false">

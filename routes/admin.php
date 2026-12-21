@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingMethodController;
+use App\Http\Controllers\Admin\ThemeAppearanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -91,6 +92,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('lgbtq/banners/{banner}', [LgbtqController::class, 'destroyPromoBanner'])->name('lgbtq.banners.destroy');
 
         Route::resource('pages', PageController::class)->only(['index', 'store', 'destroy']);
+
+        Route::prefix('appearance')->name('appearance.')->controller(ThemeAppearanceController::class)->group(function () {
+            Route::get('themes', 'themes')->name('themes');
+            Route::get('themes/{theme}/customize/{page?}', 'customize')->name('customize');
+            Route::get('themes/{theme}/pages/{page}/document', 'document')->name('document');
+            Route::post('themes/{theme}/customize/{page}/preview-draft', 'previewDraft')->name('preview_draft');
+            Route::post('themes/{theme}/customize/{page}/publish', 'publish')->name('publish');
+            Route::post('themes/{theme}/customize/{page}/reset', 'resetPage')->name('reset');
+            Route::post('themes/{theme}/upload-image', 'uploadImage')->name('upload_image');
+        });
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');

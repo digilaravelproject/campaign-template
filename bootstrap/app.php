@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'theme.customize' => \App\Http\Middleware\ApplyThemeCustomization::class,
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'webhooks/*',
             'api/gokwik/*',
