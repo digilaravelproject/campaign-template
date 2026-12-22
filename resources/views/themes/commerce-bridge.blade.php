@@ -9,20 +9,22 @@
         try { raw = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (_) {}
         return (Array.isArray(raw) ? raw : []).map(item => ({
             slug: item.slug || item.product_slug || item.handle,
-            quantity: Number(item.qty || item.quantity || 1)
+            quantity: Number(item.qty || item.quantity || 1),
+            variant: item.variant || item.variant_name || item.size || null,
+            variant_id: item.variant_id || item.product_variant_id || null
         })).filter(item => item.slug && item.quantity > 0);
     }
 
     async function continueToSecureCheckout(event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+        event?.preventDefault();
+        event?.stopImmediatePropagation();
         const items = cartItems();
         if (!items.length) {
-            window.alert('Your cart is empty.');
+            window.location.href = @json(route('checkout.index'));
             return;
         }
 
-        const button = event.target.querySelector('[type="submit"]');
+        const button = event?.target?.querySelector('[type="submit"]');
         if (button) button.disabled = true;
         try {
             const response = await fetch(importUrl, {
@@ -42,6 +44,10 @@
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.querySelector('#vnCheckoutForm, [data-checkout-form], #prCheckoutForm');
         if (form) form.addEventListener('submit', continueToSecureCheckout, true);
+        const secureCheckoutPath = @json(parse_url(route('checkout.index'), PHP_URL_PATH));
+        if (window.location.pathname !== secureCheckoutPath && window.location.pathname.replace(/\/$/, '').endsWith('/checkout')) {
+            continueToSecureCheckout();
+        }
     });
 })();
 </script>

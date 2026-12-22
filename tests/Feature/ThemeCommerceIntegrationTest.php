@@ -73,7 +73,18 @@ test('theme cart is imported into the real checkout cart', function () {
         'product_id' => $product->id,
         'quantity' => 2,
     ]);
-    $this->get('/checkout')->assertOk()->assertSee('Checkout Chair');
+    $this->get('/checkout')
+        ->assertOk()
+        ->assertSee('Checkout Chair')
+        ->assertSee('data-theme="hyper"', false)
+        ->assertSee('Hyper Garace')
+        ->assertDontSee('The Secret Boutique');
+});
+
+test('an empty themed checkout returns to its own cart instead of the base storefront', function () {
+    $this->withSession(['storefront_theme' => 'hyper'])
+        ->get('/checkout')
+        ->assertRedirect('/hyper/cart');
 });
 
 test('admin orders are filtered by selected theme', function () {
@@ -110,6 +121,83 @@ test('a customer can register and login inside a theme', function () {
 
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', ['theme_slug' => 'precious', 'email' => 'new.precious@example.com']);
+
+    $this->get('/precious/account')
+        ->assertOk()
+        ->assertSee('My account')
+        ->assertSee('new.precious@example.com')
+        ->assertDontSee('The Secret Boutique');
+});
+
+test('confirmation and invoice keep the originating storefront appearance', function () {
+    $customer = User::withoutGlobalScope('theme')->where('theme_slug', 'minimal')->firstOrFail();
+    $this->actingAs($customer)->withSession(['storefront_theme' => 'minimal']);
+
+    $order = Order::withoutGlobalScope('theme')->create([
+        'theme_slug' => 'minimal',
+        'order_number' => 'MINIMAL-THEMED-ORDER',
+        'user_id' => $customer->id,
+        'session_id' => session()->getId(),
+        'customer_name' => $customer->name,
+        'customer_email' => $customer->email,
+        'customer_phone' => '9999999999',
+        'shipping_address' => ['address' => '10 Test Street', 'city' => 'Pune', 'state' => 'Maharashtra', 'zip' => '411001'],
+        'subtotal' => 499,
+        'shipping_charge' => 0,
+        'total_amount' => 499,
+        'payment_method' => 'cod',
+        'payment_status' => 'pending',
+        'order_status' => 'processing',
+        'is_cod' => true,
+    ]);
+    $order->items()->create(['product_name' => 'Minimal Shirt', 'quantity' => 1, 'unit_price' => 499, 'total_price' => 499]);
+
+    $this->get(route('checkout.confirmation', $order->order_number))
+        ->assertOk()->assertSee('data-theme="minimal"', false)->assertSee('Voltix')->assertDontSee('The Secret Boutique');
+    $this->get(route('checkout.invoice', $order->order_number))
+        ->assertOk()->assertSee('Minimal Shirt')->assertSee('data-theme="minimal"', false)->assertDontSee('The Secret Boutique');
+});
+
+test('customers can place a real cod order from every storefront theme', function () {
+    foreach (['veena-new', 'hyper', 'minimal', 'precious'] as $theme) {
+        $customer = User::withoutGlobalScope('theme')->where('theme_slug', $theme)->firstOrFail();
+        $product = Product::withoutGlobalScope('theme')->create([
+            'theme_slug' => $theme,
+            'name' => ucfirst($theme).' Checkout Product',
+            'slug' => $theme.'-checkout-product',
+            'regular_price' => 499,
+            'track_inventory' => true,
+            'in_stock' => 10,
+            'is_published' => true,
+            'show_in_products_page' => true,
+        ]);
+
+        $this->actingAs($customer);
+        $this->get('/'.$theme)->assertOk();
+        $this->postJson('/'.$theme.'/commerce/cart/import', [
+            'items' => [['slug' => $product->slug, 'quantity' => 1]],
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        $response = $this->postJson('/checkout/place-order', [
+            'idempotency_key' => 'checkout-'.$theme,
+            'name' => $customer->name,
+            'email' => $customer->email,
+            'mobile' => '9999999999',
+            'address' => '10 Theme Street',
+            'city' => 'Pune',
+            'state' => 'Maharashtra',
+            'zip' => '411001',
+            'country' => 'India',
+            'payment_method' => 'cod',
+        ]);
+
+        $response->assertOk()->assertJson(['status' => true]);
+        $this->assertDatabaseHas('orders', [
+            'theme_slug' => $theme,
+            'user_id' => $customer->id,
+            'payment_method' => 'cod',
+        ]);
+    }
 });
 
 test('all imported storefronts render database products', function () {

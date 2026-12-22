@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Order;
 use App\Services\CartService;
 use App\Support\ThemeRegistry;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ThemeCustomerController extends Controller
 {
@@ -58,13 +60,33 @@ class ThemeCustomerController extends Controller
         return redirect()->route($theme.'.account')->with('status', 'Account created successfully.');
     }
 
-    public function account(string $theme): RedirectResponse
+    public function account(string $theme): View|RedirectResponse
     {
         abort_unless(ThemeRegistry::exists($theme), 404);
 
-        return auth()->check()
-            ? redirect()->route('user.home')
-            : redirect()->route($theme.'.login');
+        if (! auth()->check()) {
+            return redirect()->route($theme.'.login');
+        }
+
+        $user = auth()->user();
+        $orders = Order::withCount('items')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+
+        return view('themes.account', [
+            'pageTitle' => 'My Account',
+            'customer' => $user,
+            'orders' => $orders,
+            'storefront' => [
+                'slug' => $theme,
+                'name' => ThemeRegistry::get($theme)['name'],
+                'layout' => $theme.'.layout',
+                'home_route' => $theme.'.home',
+                'collections_route' => $theme.'.collections',
+                'logout_route' => $theme.'.logout',
+            ],
+        ]);
     }
 
     public function logout(Request $request, string $theme): RedirectResponse

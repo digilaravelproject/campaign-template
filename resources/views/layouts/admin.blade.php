@@ -233,17 +233,51 @@
 
             <div class="flex items-center gap-3">
                 @yield('header-actions')
-                <form action="{{ route('admin.theme_context.update') }}" method="POST" class="flex items-center gap-2">
-                    @csrf
-                    <label for="admin-theme-selector" class="hidden lg:block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Theme</label>
-                    <select id="admin-theme-selector" name="theme" onchange="this.form.submit()"
-                            class="w-28 sm:w-36 rounded-lg border border-border-subtle bg-surface px-2 sm:px-3 py-1.5 text-xs font-semibold text-ink focus:border-plum focus:ring-plum cursor-pointer"
-                            aria-label="Select active admin theme">
-                        @foreach ($adminThemes as $themeSlug => $themeMeta)
-                            <option value="{{ $themeSlug }}" @selected($activeAdminTheme === $themeSlug)>{{ $themeMeta['name'] }}</option>
-                        @endforeach
-                    </select>
-                </form>
+                @php
+                    $themeSwatches = ['veena-new' => '#c9252c', 'hyper' => '#31594e', 'minimal' => '#26292c', 'precious' => '#a77a3f'];
+                    $selectedThemeMeta = $adminThemes[$activeAdminTheme] ?? reset($adminThemes);
+                @endphp
+                <div class="relative">
+                    {{-- Retained as an accessible native control and stable automation hook. --}}
+                    <form action="{{ route('admin.theme_context.update') }}" method="POST" class="sr-only">
+                        @csrf
+                        <label for="admin-theme-selector">Theme</label>
+                        <select id="admin-theme-selector" name="theme" onchange="this.form.submit()" aria-label="Select active admin theme">
+                            @foreach ($adminThemes as $themeSlug => $themeMeta)
+                                <option value="{{ $themeSlug }}" @selected($activeAdminTheme === $themeSlug)>{{ $themeMeta['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                    <details class="group relative" id="admin-theme-menu">
+                        <summary class="list-none flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface px-3 py-2 shadow-sm hover:border-plum/30 hover:shadow-md transition-all cursor-pointer select-none min-w-[152px]" aria-label="Choose active store theme">
+                            <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-sm" style="background:{{ $themeSwatches[$activeAdminTheme] ?? '#78051f' }}">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3"/><circle cx="12" cy="12" r="8"/></svg>
+                            </span>
+                            <span class="min-w-0 flex-1 text-left">
+                                <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-ink-muted">Active store</span>
+                                <span class="block truncate text-xs font-bold text-ink">{{ $selectedThemeMeta['name'] ?? 'Theme' }}</span>
+                            </span>
+                            <svg class="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                        </summary>
+                        <div class="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-2xl">
+                            <div class="border-b border-border-subtle bg-canvas/60 px-4 py-3"><p class="text-xs font-bold text-ink">Switch storefront</p><p class="text-[11px] text-ink-muted">Admin data follows the selected theme.</p></div>
+                            <div class="p-2">
+                                @foreach ($adminThemes as $themeSlug => $themeMeta)
+                                    <form action="{{ route('admin.theme_context.update') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="theme" value="{{ $themeSlug }}">
+                                        <button type="submit" class="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors {{ $activeAdminTheme === $themeSlug ? 'bg-plum-soft/60' : 'hover:bg-canvas' }}">
+                                            <span class="h-9 w-9 shrink-0 rounded-lg ring-2 ring-white shadow" style="background:{{ $themeSwatches[$themeSlug] ?? '#78051f' }}"></span>
+                                            <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-ink">{{ $themeMeta['name'] }}</span><span class="block truncate text-[10px] text-ink-muted">{{ $themeMeta['category'] }}</span></span>
+                                            @if ($activeAdminTheme === $themeSlug)<svg class="h-5 w-5 text-plum" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>@endif
+                                        </button>
+                                    </form>
+                                @endforeach
+                            </div>
+                            <a href="{{ $selectedThemeMeta['live_url'] ?? url('/') }}" target="_blank" class="flex items-center justify-between border-t border-border-subtle px-4 py-3 text-[11px] font-bold text-plum hover:bg-plum-soft/30">Open selected storefront <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </details>
+                </div>
                 <div class="h-6 w-px bg-border-subtle hidden sm:block"></div>
                 <div class="flex items-center gap-2.5">
                     <a href="{{ Route::has('admin.profile') ? route('admin.profile') : '#' }}" class="text-right hidden sm:block hover:opacity-80 transition-opacity">

@@ -13,6 +13,7 @@ use App\Services\OrderService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
 use App\Services\SmsService;
+use App\Support\ThemeRegistry;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -38,14 +39,15 @@ class CheckoutController extends Controller
 
     public function index(): View|RedirectResponse
     {
+        $themePresentation = $this->themePresentation();
         $guestCheckoutEnabled = filter_var(Setting::getValue('guest_checkout', true), FILTER_VALIDATE_BOOLEAN);
         if (! $guestCheckoutEnabled && ! auth()->check()) {
-            return redirect()->route('user.login')->with('error', 'Please sign in to proceed with checkout.');
+            return redirect()->route($themePresentation['login_route'] ?? 'user.login')->with('error', 'Please sign in to proceed with checkout.');
         }
 
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
-            return redirect()->route('cart.page')->with('error', 'Your cart is empty.');
+            return redirect()->route($themePresentation['cart_route'] ?? 'cart.page')->with('error', 'Your cart is empty.');
         }
 
         $shippingMethods = ShippingMethod::active()->get();
@@ -85,7 +87,7 @@ class CheckoutController extends Controller
             $prefillName = trim((string) ($user->name ?? (($user->firstname ?? '').' '.($user->lastname ?? ''))));
         }
 
-        return view('templates.basic.checkout', [
+        return view($themePresentation ? 'themes.checkout' : 'templates.basic.checkout', [
             'pageTitle' => 'Secure Checkout',
             'cartItems' => $summary['items'],
             'subtotal' => $summary['subtotal'],
@@ -111,11 +113,16 @@ class CheckoutController extends Controller
                 'zip' => $savedAddr['zip'] ?? '',
                 'country' => $savedAddr['country'] ?? 'India',
             ],
+            'storefront' => $themePresentation,
         ]);
     }
 
     public function shippingInfo(): View|RedirectResponse
     {
+        if ($this->themePresentation()) {
+            return redirect()->route('checkout.index');
+        }
+
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
             return redirect()->route('cart.page')->with('error', 'Your cart is empty.');
@@ -166,6 +173,10 @@ class CheckoutController extends Controller
 
     public function deliveryMethods(): View|RedirectResponse
     {
+        if ($this->themePresentation()) {
+            return redirect()->route('checkout.index');
+        }
+
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
             return redirect()->route('cart.page');
@@ -195,6 +206,10 @@ class CheckoutController extends Controller
 
     public function paymentMethods(): View|RedirectResponse
     {
+        if ($this->themePresentation()) {
+            return redirect()->route('checkout.index');
+        }
+
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
             return redirect()->route('cart.page');
@@ -228,7 +243,9 @@ class CheckoutController extends Controller
                 return response()->json(['status' => false, 'message' => 'Please sign in to place your order.'], 401);
             }
 
-            return redirect()->route('user.login')->with('error', 'Please sign in to proceed with checkout.');
+            $storefront = $this->themePresentation();
+
+            return redirect()->route($storefront['login_route'] ?? 'user.login')->with('error', 'Please sign in to proceed with checkout.');
         }
 
         $idempotencyKey = trim((string) $request->input('idempotency_key', ''));
@@ -245,7 +262,9 @@ class CheckoutController extends Controller
                 return response()->json(['status' => false, 'message' => 'Your cart is empty.'], 422);
             }
 
-            return redirect()->route('cart.page')->with('error', 'Your cart is empty.');
+            $storefront = $this->themePresentation();
+
+            return redirect()->route($storefront['cart_route'] ?? 'cart.page')->with('error', 'Your cart is empty.');
         }
 
         $sessionAddr = (array) session('checkout_shipping_address', []);
@@ -591,10 +610,12 @@ class CheckoutController extends Controller
 
         $pageTitle = 'Order Confirmed — '.$order->order_number;
 
-        return view('templates.basic.checkout_steps.confirmation', compact('pageTitle', 'order'));
+        $storefront = $this->themePresentation($order->theme_slug);
+
+        return view($storefront ? 'themes.order-confirmation' : 'templates.basic.checkout_steps.confirmation', compact('pageTitle', 'order', 'storefront'));
     }
 
-    public function invoice(string $orderNumber): View
+    public function invoice(string $orderNumber): View|RedirectResponse
     {
         $order = Order::with(['items.product', 'shippingMethod', 'paymentLogs', 'user'])
             ->where('order_number', $orderNumber)
@@ -602,7 +623,38 @@ class CheckoutController extends Controller
 
         $this->authorizeOrderAccess($order);
 
+        $storefront = $this->themePresentation($order->theme_slug);
+        if ($storefront) {
+            return view('themes.order-invoice', [
+                'pageTitle' => 'Invoice — '.$order->order_number,
+                'order' => $order,
+                'storefront' => $storefront,
+            ]);
+        }
+
         return redirect()->route('admin.orders.invoice', $order->id);
+    }
+
+    protected function themePresentation(?string $theme = null): ?array
+    {
+        $theme ??= (string) session('storefront_theme', '');
+        if (! ThemeRegistry::exists($theme)) {
+            return null;
+        }
+
+        $meta = ThemeRegistry::get($theme);
+
+        return [
+            'slug' => $theme,
+            'name' => $meta['name'],
+            'category' => $meta['category'],
+            'layout' => $theme.'.layout',
+            'home_route' => $theme.'.home',
+            'cart_route' => $theme.'.cart',
+            'account_route' => $theme.'.account',
+            'login_route' => $theme.'.login',
+            'logout_route' => $theme.'.logout',
+        ];
     }
 
     protected function authorizeOrderAccess(Order $order): void
