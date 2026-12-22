@@ -11,7 +11,7 @@ class HyperCatalog
 
     public static function categories(): array
     {
-        return [
+        return app(\App\Services\ThemeCatalogOverlay::class)->collections('hyper', [
             ['slug' => 'sale-items-v2', 'title' => 'Sale Items', 'is_sale' => true, 'image' => 'prod-turn-chair-red.webp'],
             ['slug' => 'press-tables', 'title' => 'Press Tables', 'is_sale' => false, 'image' => 'prod-press-table.webp'],
             ['slug' => 'lighting', 'title' => 'Lighting', 'is_sale' => false, 'image' => 'prod-kura-lamp.webp'],
@@ -24,12 +24,12 @@ class HyperCatalog
             ['slug' => 'accessories', 'title' => 'Accessories', 'is_sale' => false, 'image' => 'prod-grind-vessel.webp'],
             ['slug' => 'tables', 'title' => 'Tables', 'is_sale' => false, 'image' => 'prod-swivel-table.webp'],
             ['slug' => 'bar-chairs', 'title' => 'Bar Chairs', 'is_sale' => false, 'image' => 'prod-bar-stool.webp'],
-        ];
+        ]);
     }
 
     public static function collectionsMeta(): array
     {
-        return [
+        return app(\App\Services\ThemeCatalogOverlay::class)->collections('hyper', [
             'all' => [
                 'title' => 'Shop All',
                 'description' => 'Browse our complete collection of furniture and decor to find everything you need for your perfect home.',
@@ -118,12 +118,12 @@ class HyperCatalog
             'lounge-chairs' => ['title' => 'Lounge Chairs', 'description' => 'Deep, inviting armchairs crafted for slow mornings.', 'banner' => 'promo-grid-chair.webp'],
             'cross-chairs' => ['title' => 'Cross Chairs', 'description' => 'Signature cross-braced timber chairs in walnut and oak.', 'banner' => 'prod-cross-chair.webp'],
             'seating' => ['title' => 'Seating', 'description' => 'Every chair, sofa, bench, and stool across the Hyper catalog.', 'banner' => 'lookbook-haven-sofa.webp'],
-        ];
+        ]);
     }
 
     public static function products(): array
     {
-        return [
+        $products = [
             'cross-chair-heritage' => [
                 'slug' => 'cross-chair-heritage',
                 'title' => 'Cross Chair Heritage',
@@ -732,6 +732,8 @@ class HyperCatalog
                 'specs' => ['Delivery' => 'Instant Email', 'Validity' => 'No Expiration'],
             ],
         ];
+
+        return app(\App\Services\ThemeCatalogOverlay::class)->products('hyper', $products);
     }
 
     public static function getCollectionProducts(string $slug): array

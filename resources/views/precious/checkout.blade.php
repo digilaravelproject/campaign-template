@@ -19,7 +19,7 @@
             <div class="pr-checkout-grid">
                 <div class="pr-checkout-form-card">
                     <div class="pr-demo-notice">
-                        <strong>Storefront Demo Mode:</strong> Payment processing is disabled on this preview. Submitting below records a demo confirmation locally without charging any card.
+                        <strong>Secure checkout:</strong> Continue to choose Razorpay or Cash on Delivery and place your order.
                     </div>
                     <form id="prCheckoutForm" class="pr-contact-form" novalidate>
                         <h2>Contact &amp; Shipping</h2>
@@ -47,7 +47,7 @@
                                 <input type="text" id="prCoZip" required placeholder="10018">
                             </div>
                         </div>
-                        <button type="submit" class="pr-btn pr-btn-primary pr-btn-full">Place Demo Order</button>
+                        <button type="submit" class="pr-btn pr-btn-primary pr-btn-full">Continue to Payment</button>
                         <p class="pr-form-feedback" id="prCheckoutFeedback" aria-live="polite"></p>
                     </form>
                 </div>

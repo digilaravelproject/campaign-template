@@ -27,6 +27,7 @@
     @include('hyper.partials.footer')
     @include('hyper.partials.drawers')
 
+    @include('themes.commerce-bridge', ['cartStorageKey' => 'hyper_cart_v1', 'cartImportUrl' => route('hyper.cart.import')])
     <script src="{{ asset('js/hyper.js') }}?v={{ filemtime(public_path('js/hyper.js')) }}" defer></script>
     @stack('scripts')
 </body>

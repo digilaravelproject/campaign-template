@@ -21,7 +21,7 @@ class LogController extends Controller
 
     public function paymentLogs(): View
     {
-        $logs = PaymentLog::with('order')->latest()->paginate(30);
+        $logs = PaymentLog::with('order')->whereHas('order')->latest()->paginate(30);
 
         return view('admin.logs.index', [
             'pageTitle' => 'Payment Logs',

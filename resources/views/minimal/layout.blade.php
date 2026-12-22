@@ -55,6 +55,7 @@
             contactApi: @json(route('minimal.api.contact'))
         };
     </script>
+    @include('themes.commerce-bridge', ['cartStorageKey' => 'minimal_cart_v1', 'cartImportUrl' => route('minimal.cart.import')])
     <script src="{{ asset('assets/minimal/js/minimal-theme.js') }}?v={{ filemtime(public_path('assets/minimal/js/minimal-theme.js')) }}" defer></script>
     @stack('scripts')
 </body>

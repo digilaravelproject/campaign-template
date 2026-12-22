@@ -11,12 +11,16 @@ class MinimalCatalog
 
     public static function img(string $filename): string
     {
+        if (str_starts_with($filename, '/') || str_starts_with($filename, 'storage/')) {
+            return asset(ltrim($filename, '/'));
+        }
+
         return asset('assets/minimal/images/' . ltrim($filename, '/'));
     }
 
     public static function products(): array
     {
-        return array (
+        $products = array (
   'oversized-blue-linen-shirt' => 
   array (
     'id' => 15421136765173,
@@ -3983,11 +3987,13 @@ Whether you\'re curled up at home or heading out for a weekend brunch, this swea
     ),
   ),
 );
+
+        return app(\App\Services\ThemeCatalogOverlay::class)->products('minimal', $products);
     }
 
     public static function collections(): array
     {
-        return array (
+        $collections = array (
   'all' => 
   array (
     'slug' => 'all',
@@ -4285,6 +4291,8 @@ Whether you\'re curled up at home or heading out for a weekend brunch, this swea
     'banner' => 'Rectangle_151016.png',
   ),
 );
+
+        return app(\App\Services\ThemeCatalogOverlay::class)->collections('minimal', $collections);
     }
 
     public static function getCollectionProducts(string $slug): array

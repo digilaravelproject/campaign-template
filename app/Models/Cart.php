@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTheme;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Cart extends Model
 {
+    use BelongsToTheme;
+
     protected $fillable = [
         'user_id',
+        'theme_slug',
         'session_id',
         'product_id',
         'product_variant_id',

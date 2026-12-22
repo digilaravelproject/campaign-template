@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             CatalogSeeder::class,
             CmsSeeder::class,
+            ThemeCustomerSeeder::class,
         ]);
 
         User::updateOrCreate(

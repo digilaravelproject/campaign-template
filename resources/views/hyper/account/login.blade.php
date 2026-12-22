@@ -8,9 +8,11 @@
         <h1 style="font-size:var(--fs-h2);margin-bottom:0.8rem;text-align:center">Sign In</h1>
         <p style="color:var(--color-subtext);text-align:center;margin-bottom:2.8rem">Access your Hyper Garace orders, saved furniture, and swatch requests.</p>
 
-        <form data-login-form style="display:grid;gap:1.4rem">
-            <input type="email" required placeholder="Email address" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 2rem;background:#fff">
-            <input type="password" required placeholder="Password" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 2rem;background:#fff">
+        @if ($errors->any())<div style="color:#b42318;text-align:center;margin-bottom:1.4rem">{{ $errors->first() }}</div>@endif
+        <form method="POST" action="{{ route('hyper.login.post') }}" style="display:grid;gap:1.4rem">
+            @csrf
+            <input type="email" name="email" value="{{ old('email') }}" required placeholder="Email address" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 2rem;background:#fff">
+            <input type="password" name="password" required placeholder="Password" style="height:4.8rem;border-radius:10rem;border:1px solid var(--color-border);padding:0 2rem;background:#fff">
             <button type="submit" class="h-btn h-btn--dark" style="width:100%">Sign In</button>
         </form>
 

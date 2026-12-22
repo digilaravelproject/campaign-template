@@ -28,6 +28,10 @@ class VeenaNewCatalog
             return '';
         }
 
+        if (str_starts_with($filename, '/') || str_starts_with($filename, 'storage/')) {
+            return asset(ltrim($filename, '/'));
+        }
+
         return asset('veena-new-assets/images/' . ltrim($filename, '/'));
     }
 
@@ -38,7 +42,7 @@ class VeenaNewCatalog
 
     public static function products(): array
     {
-        return self::load()['products'] ?? [];
+        return app(\App\Services\ThemeCatalogOverlay::class)->products('veena-new', self::load()['products'] ?? []);
     }
 
     public static function product(string $slug): ?array
@@ -48,7 +52,7 @@ class VeenaNewCatalog
 
     public static function collections(): array
     {
-        return self::load()['collections'] ?? [];
+        return app(\App\Services\ThemeCatalogOverlay::class)->collections('veena-new', self::load()['collections'] ?? []);
     }
 
     public static function collection(string $slug): ?array

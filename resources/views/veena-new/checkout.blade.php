@@ -35,11 +35,11 @@
             <div style="border:1px solid var(--vn-border);border-radius:8px;padding:1.4rem;margin-bottom:2rem;">
                 <label style="display:flex;align-items:center;gap:1rem;font-size:1.5rem;cursor:pointer;">
                     <input type="radio" name="payment" value="card" checked>
-                    <span>Credit / Debit Card (Demo Checkout)</span>
+                    <span>Razorpay / Cash on Delivery</span>
                 </label>
             </div>
 
-            <button type="submit" class="vn-btn vn-btn--red vn-btn--full">Complete Order</button>
+            <button type="submit" class="vn-btn vn-btn--red vn-btn--full">Continue to Payment</button>
         </form>
 
         <div style="background:#f6f6f6;border-radius:8px;padding:2.6rem;height:fit-content;">

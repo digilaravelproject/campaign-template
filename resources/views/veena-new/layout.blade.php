@@ -55,6 +55,7 @@
             contactApi: @json(route('veena-new.api.contact'))
         };
     </script>
+    @include('themes.commerce-bridge', ['cartStorageKey' => 'veena_new_cart_v1', 'cartImportUrl' => route('veena-new.cart.import')])
     <script src="{{ asset('veena-new-assets/js/veena-new.js') }}?v={{ filemtime(public_path('veena-new-assets/js/veena-new.js')) }}" defer></script>
     @stack('scripts')
 </body>

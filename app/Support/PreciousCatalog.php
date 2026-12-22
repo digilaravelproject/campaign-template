@@ -9,12 +9,15 @@ class PreciousCatalog
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
         }
+        if (str_starts_with($path, '/') || str_starts_with($path, 'storage/')) {
+            return asset(ltrim($path, '/'));
+        }
         return asset('precious-assets/' . ltrim($path, '/'));
     }
 
     public static function products(): array
     {
-        return [
+        $products = [
             'rings' => [
                 'slug' => 'rings',
                 'title' => 'Sterling Silver Ring',
@@ -800,11 +803,13 @@ class PreciousCatalog
                 'reviews_count' => 18,
             ],
         ];
+
+        return app(\App\Services\ThemeCatalogOverlay::class)->products('precious', $products);
     }
 
     public static function collections(): array
     {
-        return [
+        return app(\App\Services\ThemeCatalogOverlay::class)->collections('precious', [
             'all' => [
                 'slug' => 'all',
                 'title' => 'Products',
@@ -871,7 +876,7 @@ class PreciousCatalog
                 'description' => 'Discover our curated Weddings collection featuring handcrafted necklaces, rings, earrings, and bracelets.',
                 'image' => 'collections/weeding.jpg',
             ],
-        ];
+        ]);
     }
 
     public static function collection(string $slug): ?array

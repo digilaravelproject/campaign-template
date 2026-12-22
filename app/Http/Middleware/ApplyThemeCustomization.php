@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\ThemeCustomizerService;
 use App\Support\ThemeRegistry;
+use App\Support\ThemeContext;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,12 +18,18 @@ class ApplyThemeCustomization
 
     public function handle(Request $request, Closure $next, string $theme): Response
     {
-        /** @var Response $response */
-        $response = $next($request);
+        abort_unless(ThemeRegistry::exists($theme), 404);
+        $request->session()->put('storefront_theme', $theme);
+        $context = app(ThemeContext::class);
+        $context->activate($theme);
 
-        if (!$request->isMethod('GET') || $request->expectsJson() || !ThemeRegistry::exists($theme)) {
-            return $response;
-        }
+        /** @var Response $response */
+        try {
+            $response = $next($request);
+
+            if (!$request->isMethod('GET') || $request->expectsJson()) {
+                return $response;
+            }
 
         $contentType = (string) $response->headers->get('Content-Type', '');
         if ($contentType !== '' && !str_contains(strtolower($contentType), 'text/html')) {
@@ -39,6 +46,9 @@ class ApplyThemeCustomization
 
         $response->setContent($updated);
 
-        return $response;
+            return $response;
+        } finally {
+            $context->deactivate();
+        }
     }
 }

@@ -8,6 +8,8 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\ThemeCartController;
+use App\Http\Controllers\ThemeCustomerController;
 use App\Http\Controllers\HyperController;
 use App\Http\Controllers\MinimalController;
 use App\Http\Controllers\PreciousController;
@@ -36,7 +38,7 @@ Route::controller(SiteController::class)->group(function () {
 });
 
 // Products & Catalog
-Route::controller(ProductController::class)->group(function () {
+Route::middleware('storefront.theme')->controller(ProductController::class)->group(function () {
     Route::get('/products', 'products')->name('product.all');
     Route::get('/products/{slug}', 'productByCategory')->name('product.by.category');
     Route::get('/category/{slug}/{id?}', fn (string $slug) => redirect()->route('product.by.category', $slug));
@@ -52,7 +54,7 @@ Route::controller(ProductController::class)->group(function () {
 });
 
 // Cart & Coupons
-Route::controller(CartController::class)->group(function () {
+Route::middleware('storefront.theme')->controller(CartController::class)->group(function () {
     Route::get('/cart', 'index')->name('cart.page');
     Route::post('/add-to-cart/{productId?}', 'add')->name('cart.add');
     Route::get('/cart/partial', 'partial')->name('cart.partial');
@@ -78,7 +80,7 @@ Route::controller(WishlistController::class)->group(function () {
 });
 
 // Checkout, Razorpay & GoKwik
-Route::controller(CheckoutController::class)->group(function () {
+Route::middleware('storefront.theme')->controller(CheckoutController::class)->group(function () {
     Route::get('/checkout', 'index')->name('checkout.index');
     Route::get('/checkout/shipping-info', 'shippingInfo')->name('checkout.shipping.info');
     Route::post('/checkout/guest-info', 'storeGuestInfo')->name('checkout.guest.info.store');
@@ -111,7 +113,7 @@ Route::prefix('webhooks')->name('webhooks.')->controller(WebhookController::clas
 });
 
 // Customer Auth & Account
-Route::controller(AuthController::class)->group(function () {
+Route::middleware('storefront.theme')->controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
     Route::get('/account', fn () => redirect()->route('user.home'))->name('account.redirect');
     Route::get('/user/login', 'showLogin')->name('user.login');
@@ -184,9 +186,13 @@ Route::prefix('hyper')->name('hyper.')->middleware('theme.customize:hyper')->con
     Route::get('/blog/{slug}', 'article')->name('article');
     Route::get('/blogs/inspirations/{slug}', 'article');
 
-    Route::get('/account', 'account')->name('account');
+    Route::get('/account', fn () => app(ThemeCustomerController::class)->account('hyper'))->name('account');
     Route::get('/account/login', 'login')->name('login');
+    Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'hyper'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
+    Route::post('/account/register', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->register($request, 'hyper'))->name('register.post');
+    Route::post('/account/logout', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->logout($request, 'hyper'))->name('logout');
+    Route::post('/commerce/cart/import', fn (\Illuminate\Http\Request $request) => app(ThemeCartController::class)->import($request, 'hyper', app(\App\Services\ThemeCatalogImporter::class), app(\App\Services\CartService::class)))->name('cart.import');
     Route::get('/wishlist', 'wishlist')->name('wishlist');
     Route::get('/policies/{slug}', 'policy')->name('policy');
 
@@ -227,13 +233,13 @@ Route::prefix('minimal')->name('minimal.')->middleware('theme.customize:minimal'
     Route::get('/cart', 'cart')->name('cart');
     Route::get('/checkout', 'checkout')->name('checkout');
 
-    Route::get('/account', 'account')->name('account');
+    Route::get('/account', fn () => app(ThemeCustomerController::class)->account('minimal'))->name('account');
     Route::get('/account/login', 'login')->name('login');
-    Route::post('/account/login', 'doLogin')->name('login.post');
+    Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'minimal'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
-    Route::post('/account/register', 'doRegister')->name('register.post');
-    Route::post('/account/logout', 'logout')->name('logout');
-    Route::get('/account/logout', 'logout');
+    Route::post('/account/register', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->register($request, 'minimal'))->name('register.post');
+    Route::post('/account/logout', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->logout($request, 'minimal'))->name('logout');
+    Route::post('/commerce/cart/import', fn (\Illuminate\Http\Request $request) => app(ThemeCartController::class)->import($request, 'minimal', app(\App\Services\ThemeCatalogImporter::class), app(\App\Services\CartService::class)))->name('cart.import');
 
     Route::get('/blogs/{slug}', 'blog')->name('blog');
     Route::get('/blogs/{slug}/{article}', 'article')->name('article');
@@ -271,9 +277,13 @@ Route::prefix('veena-new')->name('veena-new.')->middleware('theme.customize:veen
 
     Route::get('/cart', 'cart')->name('cart');
     Route::get('/checkout', 'checkout')->name('checkout');
-    Route::get('/account', 'account')->name('account');
+    Route::get('/account', fn () => app(ThemeCustomerController::class)->account('veena-new'))->name('account');
     Route::get('/account/login', 'account')->name('login');
+    Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'veena-new'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
+    Route::post('/account/register', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->register($request, 'veena-new'))->name('register.post');
+    Route::post('/account/logout', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->logout($request, 'veena-new'))->name('logout');
+    Route::post('/commerce/cart/import', fn (\Illuminate\Http\Request $request) => app(ThemeCartController::class)->import($request, 'veena-new', app(\App\Services\ThemeCatalogImporter::class), app(\App\Services\CartService::class)))->name('cart.import');
 
     Route::fallback('fallback');
 });
@@ -304,13 +314,13 @@ Route::prefix('precious')->name('precious.')->middleware('theme.customize:precio
     Route::get('/cart', 'cart')->name('cart');
     Route::get('/checkout', 'checkout')->name('checkout');
 
-    Route::get('/account', 'account')->name('account');
+    Route::get('/account', fn () => app(ThemeCustomerController::class)->account('precious'))->name('account');
     Route::get('/account/login', 'login')->name('login');
-    Route::post('/account/login', 'doLogin')->name('login.post');
+    Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'precious'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
-    Route::post('/account/register', 'doRegister')->name('register.post');
-    Route::post('/account/logout', 'logout')->name('logout');
-    Route::get('/account/logout', 'logout');
+    Route::post('/account/register', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->register($request, 'precious'))->name('register.post');
+    Route::post('/account/logout', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->logout($request, 'precious'))->name('logout');
+    Route::post('/commerce/cart/import', fn (\Illuminate\Http\Request $request) => app(ThemeCartController::class)->import($request, 'precious', app(\App\Services\ThemeCatalogImporter::class), app(\App\Services\CartService::class)))->name('cart.import');
 
     Route::fallback('fallback');
 });

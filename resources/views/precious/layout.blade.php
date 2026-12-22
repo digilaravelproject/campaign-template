@@ -66,6 +66,7 @@
             contactApi: @json(route('precious.api.contact'))
         };
     </script>
+    @include('themes.commerce-bridge', ['cartStorageKey' => 'precious_cart_v1', 'cartImportUrl' => route('precious.cart.import')])
     <script src="{{ asset('precious-assets/js/precious.js') }}?v={{ file_exists(public_path('precious-assets/js/precious.js')) ? filemtime(public_path('precious-assets/js/precious.js')) : time() }}" defer></script>
     @stack('scripts')
 </body>
