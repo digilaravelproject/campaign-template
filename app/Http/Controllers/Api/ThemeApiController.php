@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ThemeWelcomeMail;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\UserApiToken;
@@ -11,6 +12,7 @@ use App\Support\ThemeRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class ThemeApiController extends Controller
@@ -65,6 +67,12 @@ class ThemeApiController extends Controller
         ]);
 
         $token = UserApiToken::issueForUser($user, $themeName, 'register');
+
+        try {
+            Mail::to($user->email)->send(new ThemeWelcomeMail($user, $themeName));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json([
             'success' => true,

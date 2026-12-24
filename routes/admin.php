@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\ThemeAppearanceController;
 use App\Http\Controllers\Admin\ThemeContextController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -63,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('attributes/values/{value}', [AttributeController::class, 'destroyValue'])->name('attributes.values.destroy');
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::resource('users', UserController::class)->only(['index', 'show', 'edit', 'update', 'destroy']);
         Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');

@@ -187,6 +187,7 @@ Route::prefix('hyper')->name('hyper.')->middleware('theme.customize:hyper')->con
     Route::get('/blogs/inspirations/{slug}', 'article');
 
     Route::get('/account', fn () => app(ThemeCustomerController::class)->account('hyper'))->name('account');
+    Route::post('/account/profile', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->updateProfile($request, 'hyper'))->name('profile.update');
     Route::get('/account/login', 'login')->name('login');
     Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'hyper'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
@@ -234,6 +235,7 @@ Route::prefix('minimal')->name('minimal.')->middleware('theme.customize:minimal'
     Route::get('/checkout', 'checkout')->name('checkout');
 
     Route::get('/account', fn () => app(ThemeCustomerController::class)->account('minimal'))->name('account');
+    Route::post('/account/profile', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->updateProfile($request, 'minimal'))->name('profile.update');
     Route::get('/account/login', 'login')->name('login');
     Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'minimal'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
@@ -278,6 +280,7 @@ Route::prefix('veena-new')->name('veena-new.')->middleware('theme.customize:veen
     Route::get('/cart', 'cart')->name('cart');
     Route::get('/checkout', 'checkout')->name('checkout');
     Route::get('/account', fn () => app(ThemeCustomerController::class)->account('veena-new'))->name('account');
+    Route::post('/account/profile', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->updateProfile($request, 'veena-new'))->name('profile.update');
     Route::get('/account/login', 'account')->name('login');
     Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'veena-new'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
@@ -315,6 +318,7 @@ Route::prefix('precious')->name('precious.')->middleware('theme.customize:precio
     Route::get('/checkout', 'checkout')->name('checkout');
 
     Route::get('/account', fn () => app(ThemeCustomerController::class)->account('precious'))->name('account');
+    Route::post('/account/profile', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->updateProfile($request, 'precious'))->name('profile.update');
     Route::get('/account/login', 'login')->name('login');
     Route::post('/account/login', fn (\Illuminate\Http\Request $request) => app(ThemeCustomerController::class)->login($request, 'precious'))->name('login.post');
     Route::get('/account/register', 'register')->name('register');
