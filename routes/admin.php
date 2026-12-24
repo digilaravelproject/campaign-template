@@ -23,8 +23,6 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
-    Route::post('login/send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:6,1')->name('login.send_otp');
-    Route::post('login/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('login.verify_otp');
 
     Route::middleware(['auth:admin', 'admin.theme'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');

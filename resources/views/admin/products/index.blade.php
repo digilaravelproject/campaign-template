@@ -110,29 +110,47 @@
                                     </button>
                                 </form>
                             </td>
-                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
-                                @if (($listMode ?? null) === 'trashed')
-                                    <form action="{{ route('admin.products.restore', $product->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">Restore</button>
-                                    </form>
-                                    <form action="{{ route('admin.products.force_delete', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Permanently delete this product? This cannot be undone.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">Delete Forever</button>
-                                    </form>
-                                @else
-                                    <a href="{{ route('admin.products.edit', $product->id) }}" class="text-xs font-medium text-plum hover:underline">Edit</a>
-                                    <form action="{{ route('admin.products.duplicate', $product->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-xs font-medium text-ink-muted hover:text-ink cursor-pointer">Duplicate</button>
-                                    </form>
-                                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Move this product to trash?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">Trash</button>
-                                    </form>
-                                @endif
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    @if (($listMode ?? null) === 'trashed')
+                                        <form action="{{ route('admin.products.restore', $product->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" title="Restore Product" aria-label="Restore Product"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('admin.products.force_delete', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Permanently delete this product? This cannot be undone.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" title="Delete Forever" aria-label="Delete Forever"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('admin.products.edit', $product->id) }}"
+                                           title="Edit Product" aria-label="Edit Product"
+                                           class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border-subtle bg-canvas text-plum hover:bg-plum-soft transition-colors">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        </a>
+                                        <form action="{{ route('admin.products.duplicate', $product->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" title="Duplicate Product" aria-label="Duplicate Product"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border-subtle bg-canvas text-ink-muted hover:text-ink cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Move this product to trash?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" title="Move to Trash" aria-label="Move to Trash"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $pageTitle ?? 'Admin' }} — The Secret Boutique</title>
+    <title>{{ $pageTitle ?? 'Admin' }} — Template Admin</title>
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,12 +23,10 @@
         {{-- Brand Header --}}
         <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle bg-gradient-to-r from-plum-soft/60 to-surface">
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-plum text-white ring-1 ring-gold/40 shadow-xs flex items-center justify-center font-serif text-sm font-bold tracking-wider shrink-0">
-                    TSB
-                </span>
+                @include('admin.partials.brand-logo', ['class' => 'w-9 h-9 shrink-0 shadow-sm'])
                 <div class="truncate">
-                    <p class="font-serif text-base font-bold tracking-wide text-ink truncate leading-tight">The Secret Boutique</p>
-                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold-ink font-semibold">Atelier Ops</p>
+                    <p class="font-serif text-base font-bold tracking-wide text-ink truncate leading-tight">Template Admin</p>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold-ink font-semibold">Storefront Control</p>
                 </div>
             </a>
             <button id="adminSidebarClose" type="button" class="lg:hidden p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-canvas" aria-label="Close menu">

@@ -92,37 +92,37 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3.5 text-right">
-                                <div class="inline-flex flex-wrap items-center justify-end gap-1 max-w-[260px]">
+                                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                     <a href="{{ route('admin.orders.show', $order->id) }}"
-                                       class="px-2.5 py-1 rounded-lg border border-border-subtle bg-white text-[11px] font-semibold text-ink hover:border-plum hover:text-plum">
-                                        Details
+                                       title="View Details" aria-label="View Details"
+                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border-subtle bg-canvas text-ink hover:border-plum hover:text-plum transition-colors">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
 
                                     <button type="button"
+                                            title="Update Tracking" aria-label="Update Tracking"
                                             onclick="openTrackingModal({{ $order->id }}, @js($order->order_number ?? $order->id), @js($order->courier_name), @js($order->tracking_number))"
-                                            class="px-2.5 py-1 rounded-lg border border-sky-200 bg-sky-50/60 text-[11px] font-semibold text-sky-700 hover:bg-sky-100 cursor-pointer">
-                                        Tracking
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 cursor-pointer transition-colors">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1"/></svg>
                                     </button>
 
                                     @if (! $order->courier_order_id && ! in_array($st, ['cancelled', 'delivered', 'returned'], true))
                                         <form action="{{ route('admin.orders.shiprocket.create', $order->id) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" title="Create Shiprocket Shipment"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer">
-                                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <button type="submit" title="Create Shiprocket Shipment" aria-label="Create Shiprocket Shipment"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-plum/30 bg-plum-soft text-plum hover:bg-plum hover:text-white cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
                                                     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
                                                     <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
                                                     <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
                                                 </svg>
-                                                <span>Shiprocket</span>
                                             </button>
                                         </form>
                                     @elseif ($order->courier_order_id)
-                                        <span title="Shiprocket Order ID: {{ $order->courier_order_id }}"
-                                              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-plum/25 bg-plum-soft/40 text-[11px] font-semibold text-plum">
-                                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                            <span>Shiprocket</span>
+                                        <span title="Shiprocket Order ID: {{ $order->courier_order_id }}" aria-label="Shiprocket Synced"
+                                              class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-plum/30 bg-plum-soft text-plum">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         </span>
                                     @endif
 
@@ -130,9 +130,9 @@
                                         <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" class="inline">
                                             @csrf
                                             <input type="hidden" name="order_status" value="{{ $nextAction['status'] }}">
-                                            <button type="submit"
-                                                    class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/60 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 cursor-pointer">
-                                                &check; {{ $nextAction['label'] }}
+                                            <button type="submit" title="Mark as {{ $nextAction['label'] }}" aria-label="Mark as {{ $nextAction['label'] }}"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             </button>
                                         </form>
                                     @endif
@@ -141,18 +141,18 @@
                                         <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" class="inline" onsubmit="return confirm('Cancel this order?')">
                                             @csrf
                                             <input type="hidden" name="order_status" value="cancelled">
-                                            <button type="submit"
-                                                    class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50/60 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer">
-                                                Cancel
+                                            <button type="submit" title="Cancel Order" aria-label="Cancel Order"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             </button>
                                         </form>
                                     @elseif ($st === 'delivered')
                                         <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" class="inline" onsubmit="return confirm('Mark this order as returned?')">
                                             @csrf
                                             <input type="hidden" name="order_status" value="returned">
-                                            <button type="submit"
-                                                    class="px-2.5 py-1 rounded-lg border border-border-subtle bg-canvas text-[11px] font-semibold text-ink-muted hover:text-ink cursor-pointer">
-                                                Return
+                                            <button type="submit" title="Mark as Returned" aria-label="Mark as Returned"
+                                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border-subtle bg-canvas text-ink-muted hover:text-ink cursor-pointer transition-colors">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                                             </button>
                                         </form>
                                     @endif
