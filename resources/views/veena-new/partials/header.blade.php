@@ -159,7 +159,7 @@
                     <button type="button" id="vnOpenSearch" class="vn-icon-btn" aria-label="Search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16" y2="16"/></svg>
                     </button>
-                    <a href="{{ route('veena-new.login') }}" class="vn-icon-btn" aria-label="Account">
+                    <a href="{{ auth()->check() ? route('veena-new.account') : route('veena-new.login') }}" class="vn-icon-btn" aria-label="{{ auth()->check() ? 'Dashboard' : 'Account' }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
                     </a>
                     <button type="button" id="vnOpenCart" class="vn-icon-btn" aria-label="Shopping cart">
@@ -212,6 +212,6 @@
         <li class="vn-mobile-nav__item"><a href="{{ route('veena-new.faqs') }}" class="vn-mobile-nav__trigger">FAQ</a></li>
         <li class="vn-mobile-nav__item"><a href="{{ route('veena-new.contact') }}" class="vn-mobile-nav__trigger">Contact</a></li>
         <li class="vn-mobile-nav__item"><a href="{{ route('veena-new.blog') }}" class="vn-mobile-nav__trigger">The Style Journal</a></li>
-        <li class="vn-mobile-nav__item"><a href="{{ route('veena-new.login') }}" class="vn-mobile-nav__trigger">Account / Log in</a></li>
+        <li class="vn-mobile-nav__item"><a href="{{ auth()->check() ? route('veena-new.account') : route('veena-new.login') }}" class="vn-mobile-nav__trigger">{{ auth()->check() ? 'Dashboard' : 'Account / Log in' }}</a></li>
     </ul>
 </aside>

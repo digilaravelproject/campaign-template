@@ -259,13 +259,21 @@ class HyperController extends Controller
         ]);
     }
 
-    public function login(): View
+    public function login(): View|\Illuminate\Http\RedirectResponse
     {
+        if (auth()->check()) {
+            return redirect()->route('hyper.account');
+        }
+
         return view('hyper.account.login');
     }
 
-    public function register(): View
+    public function register(): View|\Illuminate\Http\RedirectResponse
     {
+        if (auth()->check()) {
+            return redirect()->route('hyper.account');
+        }
+
         return view('hyper.account.register');
     }
 

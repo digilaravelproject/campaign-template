@@ -8,18 +8,10 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
-    <style>
-        /* Admin panel: enforce the sidebar font (Jost) across the entire UI,
-           overriding serif (Cormorant) headings so all text is consistent. */
-        body.admin-body,
-        body.admin-body *,
-        body.admin-body .font-serif {
-            font-family: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-        }
-    </style>
+    @include('admin.partials.theme-styles')
 </head>
 <body class="admin-body min-h-screen flex bg-canvas text-ink">
     {{-- Mobile Backdrop --}}
@@ -27,7 +19,7 @@
 
     {{-- Sidebar --}}
     <aside id="adminSidebar"
-           class="print:hidden fixed inset-y-0 left-0 z-40 w-68 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
+           class="print:hidden fixed inset-y-0 left-0 z-40 w-68 bg-surface/90 backdrop-blur-xl border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
         {{-- Brand Header --}}
         <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle bg-gradient-to-r from-plum-soft/60 to-surface">
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-3 min-w-0">

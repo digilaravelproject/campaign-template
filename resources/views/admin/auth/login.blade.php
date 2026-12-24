@@ -8,10 +8,11 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('admin.partials.theme-styles')
 </head>
-<body class="admin-body min-h-screen bg-surface text-ink">
+<body class="admin-body min-h-screen bg-canvas text-ink">
     @php
         $otpSent = session('otp_sent', false);
         $otpMobile = session('otp_mobile', old('mobile', ''));
@@ -26,15 +27,15 @@
         {{-- Left 60% Editorial Photo (Mobile: Full Background) --}}
         <div class="fixed inset-0 lg:static lg:w-[60%] lg:h-screen overflow-hidden z-0">
             <img src="{{ $bannerImg }}" alt="The Secret Boutique" class="w-full h-full object-cover object-top">
-            <div class="absolute inset-0 bg-black/40 lg:hidden"></div>
+            <div class="absolute inset-0 bg-gradient-to-tr from-[#0b111e]/90 via-[#0b111e]/45 to-transparent"></div>
         </div>
 
         {{-- Right 40% Admin Auth Panel --}}
-        <div class="relative z-10 flex-1 lg:w-[40%] min-h-screen flex items-center justify-center p-4 sm:p-8 lg:bg-surface">
-            <div class="w-full max-w-md bg-surface lg:bg-transparent rounded-sm p-6 sm:p-8 lg:p-0 shadow-xl lg:shadow-none">
+        <div class="relative z-10 flex-1 lg:w-[40%] min-h-screen flex items-center justify-center p-4 sm:p-8 lg:bg-canvas/85 lg:backdrop-blur-xl lg:border-l lg:border-border-subtle">
+            <div class="w-full max-w-md bg-surface/95 backdrop-blur-xl border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl">
                 <div class="text-center mb-6">
                     <a href="{{ url('/') }}" class="inline-flex justify-center w-full mb-4">
-                        <img src="{{ siteLogo('dark') }}" alt="The Secret Boutique" class="h-20 w-auto object-contain">
+                        <img src="{{ siteLogo('light') }}" alt="The Secret Boutique" class="h-16 w-auto object-contain">
                     </a>
                     <p class="text-[11px] uppercase tracking-[0.22em] text-gold-ink font-semibold mb-1">Atelier Operations</p>
                     <h1 class="font-serif text-3xl font-bold tracking-tight text-ink">Admin Sign In</h1>
@@ -42,13 +43,13 @@
                 </div>
 
                 {{-- Dual Mode Switcher: Mobile + OTP AND Email / Password --}}
-                <div class="grid grid-cols-2 gap-1 rounded-xs bg-canvas p-1 mb-5 border border-border-subtle">
+                <div class="grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1 mb-5 border border-border-subtle">
                     <button type="button" data-auth-tab="otp"
-                            class="auth-tab rounded-xs py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'otp' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
+                            class="auth-tab rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'otp' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
                         Mobile + OTP
                     </button>
                     <button type="button" data-auth-tab="password"
-                            class="auth-tab rounded-xs py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'password' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
+                            class="auth-tab rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'password' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
                         Email / Password
                     </button>
                 </div>

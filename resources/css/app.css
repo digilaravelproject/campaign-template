@@ -6,43 +6,124 @@
 @source '../views/layouts/admin.blade.php';
 
 @theme {
-    --font-sans: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-serif: "Cormorant", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    --color-canvas: #FFF5F3;
-    --color-surface: #FFFAF8;
-    --color-ink: #23181C;
-    --color-ink-muted: #6E5A60;
-    --color-border-subtle: #EAD8D4;
-    --color-plum: #78051F;
-    --color-plum-dark: #590018;
-    --color-plum-soft: #FDF2F4;
-    --color-gold: #D4A13E;
-    --color-gold-ink: #8E6210;
-    --color-gold-soft: #FEF7EC;
+    --color-canvas: #0b111e;
+    --color-surface: #131c2e;
+    --color-ink: #f1f5f9;
+    --color-ink-muted: #8b9bb4;
+    --color-border-subtle: #23304a;
+    --color-plum: #0ea5e9;
+    --color-plum-dark: #0284c7;
+    --color-plum-soft: #172a45;
+    --color-gold: #4ade80;
+    --color-gold-ink: #4ade80;
+    --color-gold-soft: #132a2c;
 }
 
 @layer base {
     body.admin-body {
         background-color: var(--color-canvas);
+        background-image:
+            radial-gradient(ellipse 75% 55% at 15% 0%, rgba(30, 58, 95, 0.45), transparent 65%),
+            radial-gradient(ellipse 60% 45% at 90% 10%, rgba(14, 165, 233, 0.14), transparent 60%),
+            radial-gradient(ellipse 50% 45% at 50% 100%, rgba(16, 185, 129, 0.06), transparent 65%);
+        background-attachment: fixed;
         color: var(--color-ink);
         font-family: var(--font-sans);
         font-size: 15px;
         line-height: 1.5;
+        color-scheme: dark;
         -webkit-font-smoothing: antialiased;
     }
 
     body.admin-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
     body.admin-body select,
     body.admin-body textarea {
-        background-color: #FFFAF8;
-        border-color: #DEC8C3;
-        color: var(--color-ink);
+        background-color: #0e1626 !important;
+        border-color: #273654 !important;
+        color: #f1f5f9 !important;
         font-size: 14px;
     }
 
+    body.admin-body select option {
+        background-color: #131c2e;
+        color: #f1f5f9;
+    }
+
     body.admin-body .bg-white {
-        background-color: #FFFAF8 !important;
+        background-color: #131c2e !important;
+    }
+
+    body.admin-body .bg-gray-50,
+    body.admin-body .bg-slate-50,
+    body.admin-body .bg-stone-50,
+    body.admin-body .bg-stone-100,
+    body.admin-body .bg-gray-100 {
+        background-color: #182338 !important;
+    }
+
+    body.admin-body .text-gray-900,
+    body.admin-body .text-gray-800,
+    body.admin-body .text-slate-900,
+    body.admin-body .text-slate-800 {
+        color: #f1f5f9 !important;
+    }
+
+    body.admin-body .text-gray-700,
+    body.admin-body .text-gray-600,
+    body.admin-body .text-slate-700,
+    body.admin-body .text-slate-600 {
+        color: #cbd5e1 !important;
+    }
+
+    body.admin-body .text-gray-500,
+    body.admin-body .text-slate-500 {
+        color: #8b9bb4 !important;
+    }
+
+    /* Dark-adapted status badges & alerts across all admin pages */
+    body.admin-body .bg-emerald-50 {
+        background-color: rgba(16, 185, 129, 0.14) !important;
+        border-color: rgba(52, 211, 153, 0.28) !important;
+    }
+    body.admin-body .text-emerald-700,
+    body.admin-body .text-emerald-800,
+    body.admin-body .text-emerald-900 {
+        color: #6ee7b7 !important;
+    }
+
+    body.admin-body .bg-amber-50,
+    body.admin-body .bg-amber-100 {
+        background-color: rgba(245, 158, 11, 0.14) !important;
+        border-color: rgba(251, 191, 36, 0.28) !important;
+    }
+    body.admin-body .text-amber-700,
+    body.admin-body .text-amber-800,
+    body.admin-body .text-amber-900 {
+        color: #fcd34d !important;
+    }
+
+    body.admin-body .bg-sky-50,
+    body.admin-body .bg-sky-100 {
+        background-color: rgba(14, 165, 233, 0.15) !important;
+        border-color: rgba(56, 189, 248, 0.3) !important;
+    }
+    body.admin-body .text-sky-700,
+    body.admin-body .text-sky-800 {
+        color: #7dd3fc !important;
+    }
+
+    body.admin-body .bg-rose-50,
+    body.admin-body .bg-rose-100 {
+        background-color: rgba(244, 63, 94, 0.15) !important;
+        border-color: rgba(251, 113, 133, 0.3) !important;
+    }
+    body.admin-body .text-rose-700,
+    body.admin-body .text-rose-800,
+    body.admin-body .text-rose-900 {
+        color: #fda4af !important;
     }
 
     body.admin-body input::placeholder,
@@ -82,7 +163,7 @@
         appearance: textfield;
     }
 
-    /* Luxury Pill Toggle Switch for all Admin checkboxes */
+    /* Dark Glassmorphic Pill Toggle Switch for all Admin checkboxes */
     body.admin-body input[type="checkbox"]:not(.tsb-raw-checkbox) {
         appearance: none !important;
         -webkit-appearance: none !important;
@@ -93,13 +174,13 @@
         padding: 0 !important;
         margin: 0 !important;
         border-radius: 9999px !important;
-        background-color: #E5D6D2 !important;
-        border: 1.5px solid #D6C2BC !important;
+        background-color: #1e293b !important;
+        border: 1.5px solid #334155 !important;
         cursor: pointer !important;
         flex-shrink: 0 !important;
         transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
         vertical-align: middle !important;
-        box-shadow: inset 0 1px 2px rgba(35, 24, 28, 0.08) !important;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
     }
 
     body.admin-body input[type="checkbox"]:not(.tsb-raw-checkbox)::before {
@@ -110,8 +191,8 @@
         width: 17px !important;
         height: 17px !important;
         border-radius: 9999px !important;
-        background-color: #FFFFFF !important;
-        box-shadow: 0 1px 4px rgba(35, 24, 28, 0.26) !important;
+        background-color: #e2e8f0 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important;
         transform: translate(0, -50%) !important;
         transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
@@ -122,12 +203,13 @@
     }
 
     body.admin-body input[type="checkbox"]:not(.tsb-raw-checkbox):checked::before {
+        background-color: #ffffff !important;
         transform: translate(19px, -50%) !important;
     }
 
     body.admin-body input[type="checkbox"]:not(.tsb-raw-checkbox):focus-visible {
         outline: none !important;
-        box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.18) !important;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.28) !important;
     }
 
     body.admin-body input[type="checkbox"]:not(.tsb-raw-checkbox):disabled {
@@ -135,11 +217,12 @@
         cursor: not-allowed;
     }
 
-    /* Luxury Focus & Button Polish */
+    /* Dark Glassmorphic Focus Polish */
     body.admin-body input:not([type="checkbox"]):not([type="radio"]):focus,
+    body.admin-body select:focus,
     body.admin-body textarea:focus {
-        border-color: var(--color-plum);
+        border-color: var(--color-plum) !important;
         outline: none;
-        box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.1);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
     }
 }

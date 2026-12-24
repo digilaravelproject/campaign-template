@@ -334,13 +334,21 @@ class VeenaNewController extends Controller
         ]);
     }
 
-    public function account(): View
+    public function account(): View|\Illuminate\Http\RedirectResponse
     {
+        if (auth()->check()) {
+            return redirect()->route('veena-new.account');
+        }
+
         return view('veena-new.account.login');
     }
 
-    public function register(): View
+    public function register(): View|\Illuminate\Http\RedirectResponse
     {
+        if (auth()->check()) {
+            return redirect()->route('veena-new.account');
+        }
+
         return view('veena-new.account.register');
     }
 

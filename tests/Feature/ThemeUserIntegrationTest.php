@@ -139,3 +139,30 @@ test('admin users menu lists, views, updates, and deletes users within selected 
     expect(User::find($minimalUser->id))->toBeNull()
         ->and(User::withoutGlobalScope('theme')->find($hyperUser->id))->not->toBeNull();
 });
+
+test('logged in user sees dashboard in header and is redirected away from login and register pages', function () {
+    $user = User::create([
+        'theme_slug' => 'hyper',
+        'name' => 'Header Tester',
+        'email' => 'header@example.com',
+        'password' => Hash::make('secret123'),
+    ]);
+
+    // When signed out: sees Sign in/ Register and login/register pages render 200
+    $this->get('/hyper')->assertOk()->assertSee('Sign in/ Register');
+    $this->get('/hyper/account/login')->assertOk();
+    $this->get('/hyper/account/register')->assertOk();
+
+    // When logged in: sees Dashboard in header and /login, /register redirect to /account
+    $this->actingAs($user)
+        ->get('/hyper')
+        ->assertOk()
+        ->assertSee('Dashboard')
+        ->assertDontSee('Sign in/ Register');
+
+    $this->actingAs($user)->get('/hyper/account/login')->assertRedirect('/hyper/account');
+    $this->actingAs($user)->get('/hyper/account/register')->assertRedirect('/hyper/account');
+    $this->actingAs($user)->get('/veena-new/account/login')->assertRedirect('/veena-new/account');
+    $this->actingAs($user)->get('/minimal/account/login')->assertRedirect('/minimal/account');
+    $this->actingAs($user)->get('/precious/account/login')->assertRedirect('/precious/account');
+});

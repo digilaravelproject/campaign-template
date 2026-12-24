@@ -492,7 +492,7 @@ class MinimalController extends Controller
 
     public function login(Request $request): View|RedirectResponse
     {
-        if ($request->session()->has('minimal_customer')) {
+        if (auth()->check() || $request->session()->has('minimal_customer')) {
             return redirect()->route('minimal.account');
         }
         return view('minimal.account.login');
@@ -521,7 +521,7 @@ class MinimalController extends Controller
 
     public function register(Request $request): View|RedirectResponse
     {
-        if ($request->session()->has('minimal_customer')) {
+        if (auth()->check() || $request->session()->has('minimal_customer')) {
             return redirect()->route('minimal.account');
         }
         return view('minimal.account.register');

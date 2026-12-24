@@ -79,9 +79,9 @@
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                     <span>Find a store</span>
                 </a>
-                <a class="h-action-link" href="{{ route('hyper.login') }}">
+                <a class="h-action-link" href="{{ auth()->check() ? route('hyper.account') : route('hyper.login') }}">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                    <span data-account-label>Sign in/ Register</span>
+                    <span data-account-label>{{ auth()->check() ? 'Dashboard' : 'Sign in/ Register' }}</span>
                 </a>
                 <button type="button" class="h-cart-trigger" data-open-drawer="cart-drawer" aria-label="Shopping Cart">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>

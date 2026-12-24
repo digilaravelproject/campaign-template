@@ -254,9 +254,9 @@
                         </button>
 
                         <a
-                            href="{{ session()->has('minimal_customer') ? route('minimal.account') : route('minimal.login') }}"
+                            href="{{ auth()->check() || session()->has('minimal_customer') ? route('minimal.account') : route('minimal.login') }}"
                             class="header_account font_heading"
-                            aria-label="Account"
+                            aria-label="{{ auth()->check() || session()->has('minimal_customer') ? 'Dashboard' : 'Account' }}"
                         >
                             <span class="header_account_trigger">
                                 <svg width="18" height="21" viewBox="0 0 18 21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.94205 11.0091C5.90737 11.0091 3.4375 8.53927 3.4375 5.50457C3.4375 2.46988 5.90737 0 8.94205 0C11.9767 0 14.4466 2.46988 14.4466 5.50457C14.4466 8.53927 11.9767 11.0091 8.94205 11.0091ZM8.94205 1.43598C6.70194 1.43598 4.87347 3.26445 4.87347 5.50457C4.87347 7.74469 6.70194 9.57317 8.94205 9.57317C11.1822 9.57317 13.0106 7.74469 13.0106 5.50457C13.0106 3.26445 11.1822 1.43598 8.94205 1.43598Z" fill="white"/><path d="M17.1646 20.5824C16.7721 20.5824 16.4466 20.2569 16.4466 19.8644C16.4466 16.5617 13.0769 13.8812 8.94135 13.8812C4.8057 13.8812 1.43597 16.5617 1.43597 19.8644C1.43597 20.2569 1.11048 20.5824 0.717985 20.5824C0.325487 20.5824 0 20.2569 0 19.8644C0 15.7767 4.01113 12.4452 8.94135 12.4452C13.8715 12.4452 17.8826 15.7767 17.8826 19.8644C17.8826 20.2569 17.5571 20.5824 17.1646 20.5824Z" fill="white"/></svg>
@@ -380,8 +380,8 @@
         </div>
 
         <div class="mobile_menu_drawer_utitlities_wrapper">
-            <a href="{{ session()->has('minimal_customer') ? route('minimal.account') : route('minimal.login') }}" class="btn_a" style="width:100%;text-align:center;">
-                {{ session()->has('minimal_customer') ? 'My Account' : 'Sign In / Register' }}
+            <a href="{{ auth()->check() || session()->has('minimal_customer') ? route('minimal.account') : route('minimal.login') }}" class="btn_a" style="width:100%;text-align:center;">
+                {{ auth()->check() || session()->has('minimal_customer') ? 'Dashboard' : 'Sign In / Register' }}
             </a>
         </div>
     </div>

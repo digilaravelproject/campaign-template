@@ -136,7 +136,9 @@
         <a href="{{ route('hyper.contact') }}" style="padding:1.2rem 0;border-bottom:1px solid var(--color-border-subtle);font-weight:600">Contact</a>
         <a href="{{ route('hyper.wishlist') }}" style="padding:1.2rem 0;border-bottom:1px solid var(--color-border-subtle);font-weight:600">Wishlist</a>
         <div style="padding-top:1.4rem;display:grid;gap:1rem">
-            <a class="h-btn h-btn--dark" href="{{ route('hyper.login') }}">Sign in / Register</a>
+            <a class="h-btn h-btn--dark" href="{{ auth()->check() ? route('hyper.account') : route('hyper.login') }}">
+                {{ auth()->check() ? 'Dashboard' : 'Sign in / Register' }}
+            </a>
         </div>
     </div>
 </aside>

@@ -376,7 +376,7 @@ class PreciousController extends Controller
 
     public function login(Request $request): View|RedirectResponse
     {
-        if ($request->session()->has('precious_user')) {
+        if (auth()->check() || $request->session()->has('precious_user')) {
             return redirect()->route('precious.account');
         }
         return view('precious.account.login');
@@ -401,7 +401,7 @@ class PreciousController extends Controller
 
     public function register(Request $request): View|RedirectResponse
     {
-        if ($request->session()->has('precious_user')) {
+        if (auth()->check() || $request->session()->has('precious_user')) {
             return redirect()->route('precious.account');
         }
         return view('precious.account.register');
