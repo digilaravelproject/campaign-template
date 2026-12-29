@@ -35,13 +35,13 @@ class CartService
             ->filter(fn (Cart $item) => $item->product !== null);
     }
 
-    public function getSummary(): array
+    public function getSummary(?string $apiCoupon = null, ?Collection $cartRows = null): array
     {
-        $items = $this->getItems();
+        $items = $cartRows ?? $this->getItems();
         $subtotal = (float) $items->sum(fn (Cart $item) => $item->lineTotal());
         $count = (int) $items->sum('quantity');
 
-        $couponCode = session('applied_coupon_code');
+        $couponCode = $cartRows === null ? session('applied_coupon_code') : $apiCoupon;
         $discount = 0.0;
 
         if ($couponCode && $subtotal > 0) {
@@ -50,7 +50,9 @@ class CartService
             if ($coupon && $eligibleSubtotal !== null && $eligibleSubtotal > 0) {
                 $discount = $coupon->calculateDiscount($eligibleSubtotal);
             } else {
-                session()->forget('applied_coupon_code');
+                if ($cartRows === null) {
+                    session()->forget('applied_coupon_code');
+                }
                 $couponCode = null;
             }
         }
@@ -271,7 +273,7 @@ class CartService
             }
         }
         if ($coupon->usage_limit_per_customer !== null && auth()->check()) {
-            $userUsed = Order::where('user_id', auth()->id())->where('coupon_code', $coupon->code)->count();
+            $userUsed = Order::where('user_id', auth()->id())->where('order_status', '!=', 'cancelled')->where('coupon_code', $coupon->code)->count();
             if ($userUsed >= $coupon->usage_limit_per_customer) {
                 return null;
             }
@@ -285,7 +287,9 @@ class CartService
 
         $allowedCatIds = $coupon->categories->pluck('id')->all();
         $allowedProdIds = $coupon->products->pluck('id')->all();
-        $hasTargeting = ! empty($allowedCatIds) || ! empty($allowedProdIds);
+        $hasTargeting = ! empty($allowedCatIds) || ! empty($allowedProdIds)
+            || DB::table('coupon_product')->where('coupon_id', $coupon->id)->exists()
+            || DB::table('coupon_category')->where('coupon_id', $coupon->id)->exists();
 
         return (float) $items->filter(function (Cart $item) use ($coupon, $allowedCatIds, $allowedProdIds, $hasTargeting) {
             $product = $item->product;

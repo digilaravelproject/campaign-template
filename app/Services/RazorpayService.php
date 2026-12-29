@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\PaymentLog;
 use App\Models\Setting;
+use App\Support\MobileStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -51,6 +52,9 @@ class RazorpayService
 
         $data = $response->json();
         $razorpayOrderId = $data['id'] ?? null;
+        if (! $razorpayOrderId || ($data['amount'] ?? null) !== $amountPaise || ($data['currency'] ?? null) !== 'INR') {
+            throw new \RuntimeException('Invalid Razorpay order response.');
+        }
 
         PaymentLog::create([
             'order_id' => $order->id,
@@ -68,6 +72,61 @@ class RazorpayService
             'amount' => $amountPaise,
             'currency' => 'INR',
         ];
+    }
+
+    public function verifyMobile(Order $order, array $input): Order
+    {
+        $id = $input['razorpay_payment_id'];
+        $gatewayId = $order->checkout_data['payment']['razorpay_order_id'];
+        if ($gatewayId !== $input['razorpay_order_id'] || ! $this->verifySignature($gatewayId, $id, $input['razorpay_signature'])) {
+            abort(422, 'Payment signature or order mismatch.');
+        }
+        if ($order->payment_status === 'paid' && $order->paymentLogs()->where('gateway_payment_id', $id)->where('status', 'paid')->exists()) {
+            return $order;
+        }
+        $response = Http::withBasicAuth($this->keyId, $this->keySecret)->timeout(15)->get('https://api.razorpay.com/v1/payments/'.$id);
+        if (! $response->successful()) {
+            abort(502, 'Payment lookup failed. Retry verification.');
+        }
+        $entity = $response->json();
+        if (($entity['id'] ?? null) !== $id) {
+            abort(422, 'Payment ID mismatch.');
+        }
+        DB::transaction(function () use ($order, $entity) {
+            $this->captureMobile(Order::whereKey($order->id)->lockForUpdate()->firstOrFail(), $entity);
+        });
+
+        return $order->refresh();
+    }
+
+    private function captureMobile(Order $order, array $entity): void
+    {
+        if (($entity['order_id'] ?? null) !== $order->checkout_data['payment']['razorpay_order_id']
+            || empty($entity['id']) || ($entity['status'] ?? null) !== 'captured'
+            || ($entity['amount'] ?? null) !== (int) round($order->total_amount * 100)
+            || ($entity['currency'] ?? null) !== 'INR') {
+            abort(422, 'Expected a captured payment matching this order.');
+        }
+        if (in_array($order->payment_status, ['paid', 'refunded'], true)) {
+            return;
+        }
+        $order->paymentLogs()->create([
+            'gateway' => 'razorpay', 'gateway_order_id' => $entity['order_id'], 'gateway_payment_id' => $entity['id'],
+            'amount' => $order->total_amount, 'currency' => 'INR', 'status' => 'paid', 'payload' => ['status' => 'captured'],
+        ]);
+        if ($order->order_status === 'cancelled') {
+            $order->update(['payment_status' => 'paid']);
+            if ($order->user_id) {
+                MobileStore::notify($order->user_id, $order->order_number, 'Payment arrived after cancellation. Please contact support for a refund.', $order->theme_slug);
+            }
+
+            return;
+        }
+        $order->update(['payment_status' => 'paid', 'order_status' => 'processing']);
+        MobileStore::paid($order);
+        if ($order->checkout_data['delivery'] === 'ship') {
+            DB::afterCommit(fn () => $this->autoPushToShiprocket($order->fresh()));
+        }
     }
 
     public function verifySignature(string $razorpayOrderId, string $razorpayPaymentId, string $signature): bool
@@ -133,14 +192,22 @@ class RazorpayService
 
             $order = null;
             if ($log?->order_id) {
-                $order = Order::whereKey($log->order_id)->lockForUpdate()->first();
+                $order = Order::withoutGlobalScope('theme')->whereKey($log->order_id)->lockForUpdate()->first();
             } elseif (! empty($paymentEntity['notes']['order_number'])) {
                 $order = Order::where('order_number', $paymentEntity['notes']['order_number'])
                     ->lockForUpdate()
                     ->first();
             }
 
+            if ($order?->checkout_data && ! $log) {
+                return;
+            }
             if (in_array($event, ['payment.captured', 'order.paid'], true)) {
+                if ($order?->checkout_data) {
+                    $this->captureMobile($order, $paymentEntity);
+
+                    return;
+                }
                 if ($order) {
                     $paymentAmountPaise = isset($paymentEntity['amount']) ? (int) $paymentEntity['amount'] : null;
                     $currency = strtoupper((string) ($paymentEntity['currency'] ?? ''));
@@ -203,7 +270,7 @@ class RazorpayService
                     ? ((float) $refundEntity['amount'] / 100)
                     : ($order?->total_amount ?? 0);
 
-                if ($order && ($event === 'refund.processed' || ($refundEntity['status'] ?? '') === 'processed')) {
+                if ($order && $refundAmount >= (float) $order->total_amount && ($event === 'refund.processed' || ($refundEntity['status'] ?? '') === 'processed')) {
                     $order->update(['payment_status' => 'refunded']);
                 }
 

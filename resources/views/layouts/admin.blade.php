@@ -146,7 +146,9 @@
                         'items' => [
                             $navLink('admin.banners.index', 'Banners & Sliders', 'admin.banners.*'),
                             $navLink('admin.lgbtq.index', 'LGBTQ+ Collection', 'admin.lgbtq.*'),
+                            $navLink('admin.services.index', 'Our Services', 'admin.services.*'),
                             $navLink('admin.settings.index', 'Store Settings', 'admin.settings.*'),
+                            $navLink('admin.mobile.index', 'Mobile App & Returns', 'admin.mobile.*'),
                             $navLink('admin.profile', 'Admin Profile', 'admin.profile*'),
                         ],
                     ],

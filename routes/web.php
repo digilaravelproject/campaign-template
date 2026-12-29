@@ -27,6 +27,7 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/track-order', 'orderTrack')->name('order.track');
     Route::post('/track-order', 'orderTrack')->name('track.order');
     Route::get('/about-us', 'about')->name('about');
+    Route::get('/our-services', 'services')->name('services');
     Route::get('/faq', 'faq')->name('faq');
     Route::get('/contact', 'contact')->name('contact');
     Route::post('/contact-submit', 'contactSubmit')->name('contact.submit');

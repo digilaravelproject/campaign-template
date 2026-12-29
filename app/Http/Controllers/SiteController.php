@@ -11,6 +11,7 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\Service;
 use App\Models\Subscriber;
 use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
@@ -180,6 +181,16 @@ class SiteController extends Controller
         $sections = null;
 
         return view('templates.basic.pages', compact('pageTitle', 'page', 'sections'));
+    }
+
+    public function services(): View
+    {
+        $page = Page::active()->where('slug', 'our-services')->firstOrFail();
+        $pageTitle = $page->title ?? 'Our Services';
+        $pageSections = is_array($page->sections) ? $page->sections : [];
+        $services = Service::active()->ordered()->get();
+
+        return view('templates.basic.services', compact('pageTitle', 'page', 'pageSections', 'services'));
     }
 
     public function faq(): View

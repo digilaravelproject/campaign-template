@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Razorpay test payment</title>
+<style>
+body{background:#f7f4f5;color:#302936;font:16px/1.55 system-ui;margin:6vh auto;padding:0 20px;max-width:650px}
+main{padding:clamp(16px,5vw,36px);background:white;border-radius:22px;box-shadow:0 8px 35px #3522390d}
+small{color:#802650;font-weight:700;letter-spacing:.08em}
+h1{line-height:1.2;margin:8px 0}
+textarea{box-sizing:border-box;width:100%;border:1px solid #c8bdc8;border-radius:10px;padding:12px;margin:12px 0;font:14px/1.5 monospace}
+button{background:#742044;color:white;border:0;border-radius:10px;font:600 15px system-ui;padding:13px 20px;cursor:pointer}
+output{display:block;margin:12px 0;color:#742044}
+</style>
+<main>
+<small>RAZORPAY · TEST MODE ONLY</small>
+<h1>Complete a test payment</h1>
+<p>Paste the full JSON response from POST /api/checkout. Use a test order. Never paste a password, access token or key secret.</p>
+<textarea id="source" rows="7" aria-label="Checkout response" placeholder='{"success":true,"data":{...}}'></textarea>
+<button id="pay">Open Razorpay Checkout</button>
+<output id="status" role="status"></output>
+<label>Copy this JSON into the Postman Verify payment request body.
+<textarea id="result" readonly rows="7"></textarea></label>
+</main>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const source = document.querySelector('#source'), result = document.querySelector('#result'), statusBox = document.querySelector('#status');
+document.querySelector('#pay').onclick = () => {
+  result.value = '';
+  statusBox.textContent = '';
+  try {
+    const {data} = JSON.parse(source.value);
+    if (!/^rzp_test_[a-zA-Z0-9]+$/.test(data.key_id) || !/^order_[a-zA-Z0-9]+$/.test(data.razorpay_order_id)
+        || !data.order_number || !Number.isSafeInteger(data.amount) || data.amount < 100 || data.currency !== 'INR') {
+      throw Error('Use an INR checkout response with a Razorpay test key.');
+    }
+    if (!window.Razorpay) throw Error('Could not load the Razorpay SDK. Check your connection.');
+    new Razorpay({
+      key: data.key_id, order_id: data.razorpay_order_id, amount: data.amount, currency: data.currency,
+      name: 'Store test payment', description: data.order_number,
+      handler: ({razorpay_order_id, razorpay_payment_id, razorpay_signature}) => {
+        result.value = JSON.stringify({order_number:data.order_number, razorpay_order_id, razorpay_payment_id, razorpay_signature},null,2);
+        statusBox.textContent = 'Checkout completed. Verify the payment on your server.';
+      }
+    }).open();
+  } catch (error) { statusBox.textContent = error.message; }
+};
+</script>
+</html>

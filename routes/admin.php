@@ -9,10 +9,12 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LgbtqController;
 use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\Admin\MobileController;
 use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingMethodController;
 use App\Http\Controllers\Admin\ThemeAppearanceController;
@@ -25,6 +27,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 
     Route::middleware(['auth:admin', 'admin.theme'])->group(function () {
+        Route::controller(MobileController::class)->prefix('mobile')->name('mobile.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('settings', 'settings')->name('settings');
+            Route::post('requests/{id}', 'review')->name('review');
+            Route::post('tickets/{id}', 'reply')->name('reply');
+            Route::post('notice', 'notice')->name('notice');
+        });
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::post('theme-context', [ThemeContextController::class, 'update'])->name('theme_context.update');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -94,6 +103,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('lgbtq/banners/{banner}', [LgbtqController::class, 'destroyPromoBanner'])->name('lgbtq.banners.destroy');
 
         Route::resource('pages', PageController::class)->only(['index', 'store', 'destroy']);
+
+        Route::prefix('services')->name('services.')->controller(ServiceController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('page', 'updatePage')->name('page.update');
+            Route::post('/', 'store')->name('store');
+            Route::put('{service}', 'update')->name('update');
+            Route::patch('{service}/toggle', 'toggle')->name('toggle');
+            Route::delete('{service}', 'destroy')->name('destroy');
+        });
 
         Route::prefix('appearance')->name('appearance.')->controller(ThemeAppearanceController::class)->group(function () {
             Route::get('themes', 'themes')->name('themes');

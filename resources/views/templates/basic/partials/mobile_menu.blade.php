@@ -119,6 +119,7 @@
                 <a href="{{ route('product.all') }}" class="tsb-drawer-pill-item active">New Arrivals</a>
                 <a href="{{ route('product.all', ['search' => 'sale']) }}" class="tsb-drawer-pill-item tsb-pill-sale">Sale</a>
                 <a href="{{ route('lgbtq') }}" class="tsb-drawer-pill-item tsb-pill-pride">LGBTQ+</a>
+                <a href="{{ route('services') }}" class="tsb-drawer-pill-item">Our Services</a>
             </div>
 
             <div class="tsb-drawer-section-heading">EXPLORE CATEGORIES</div>
@@ -210,6 +211,8 @@
                     <span>100% Discreet &amp; Private Packaging</span>
                 </div>
                 <div class="tsb-drawer-links d-flex align-items-center gap-3 mt-3">
+                    <a href="{{ route('services') }}" class="tsb-footer-link">Our Services</a>
+                    <span class="text-muted">&bull;</span>
                     <a href="{{ route('order.track') }}" class="tsb-footer-link">Track Order</a>
                     <span class="text-muted">&bull;</span>
                     <a href="{{ route('contact') }}" class="tsb-footer-link">Customer Care</a>

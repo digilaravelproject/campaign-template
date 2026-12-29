@@ -12,6 +12,8 @@ class Order extends Model
     use BelongsToTheme;
 
     protected $fillable = [
+        'checkout_data',
+        'cancel_reason',
         'order_number',
         'theme_slug',
         'idempotency_key',
@@ -43,6 +45,7 @@ class Order extends Model
     {
         return [
             'shipping_address' => 'array',
+            'checkout_data' => 'array',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'shipping_charge' => 'decimal:2',

@@ -40,8 +40,8 @@
             width: 38px;
             height: 20px;
             border-radius: 9999px;
-            background-color: #E5D6D2;
-            border: 1px solid #D6C2BC;
+            background-color: #1e293b;
+            border: 1px solid #334155;
             transition: background-color 0.18s ease, border-color 0.18s ease;
             flex-shrink: 0;
         }
@@ -57,8 +57,8 @@
             transition: transform 0.18s ease;
         }
         .tsb-switch input:checked + .tsb-track {
-            background-color: #78051F;
-            border-color: #78051F;
+            background-color: #0ea5e9;
+            border-color: #0ea5e9;
         }
         .tsb-switch input:checked + .tsb-track .tsb-knob {
             transform: translateX(18px);

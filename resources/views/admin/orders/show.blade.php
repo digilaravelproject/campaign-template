@@ -35,15 +35,26 @@
             default => 'bg-amber-50 text-amber-800 border-amber-200',
         };
 
+        $pickup = ($order->checkout_data['delivery'] ?? '') === 'pickup';
         $nextAction = match ($st) {
-            'pending' => ['status' => 'processing', 'label' => 'Mark Processing'],
-            'processing' => ['status' => 'dispatched', 'label' => 'Mark Dispatched'],
+            'pending' => $order->checkout_data ? null : ['status' => 'processing', 'label' => 'Mark Processing'],
+            'processing' => $pickup ? ['status'=>'ready','label'=>'Ready for pickup'] : ['status' => 'dispatched', 'label' => 'Mark Dispatched'],
+            'ready' => ['status'=>'delivered','label'=>'Collected'],
             'dispatched' => ['status' => 'delivered', 'label' => 'Mark Delivered'],
             default => null,
         };
     @endphp
 
     <div class="space-y-6">
+        @if($order->checkout_data)
+        <section class="bg-surface border border-border-subtle rounded-2xl p-5 text-sm space-y-2">
+            <h3 class="font-serif text-lg font-semibold">{{ $pickup ? 'Free pickup' : 'Shipping' }} · {{ $order->checkout_data['pickup_address'] ?? $order->checkout_data['shipping_method'] }}</h3>
+            <p>Contact · {{ $order->checkout_data['contact'] }} · Marketing opt-in {{ $order->checkout_data['marketing_opt_in'] ? 'Yes' : 'No' }}</p>
+            <p>Billing · {{ implode(', ',array_filter($order->checkout_data['billing_address'])) }}</p>
+            @if($order->cancel_reason)<p>Cancellation · {{ $order->cancel_reason }}</p>@endif
+            <a class="text-plum underline" href="{{ route('admin.mobile.index') }}">Review returns and refunds</a>
+        </section>
+        @endif
         {{-- Top Order Card + Quick Shortcuts --}}
         <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
             <div class="px-6 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-4">
@@ -78,7 +89,7 @@
                         </form>
                     @endif
 
-                    @if (! $order->courier_order_id && ! in_array($st, ['cancelled', 'delivered', 'returned'], true))
+                    @if (!$pickup && (!$order->checkout_data || $paySt==='paid') && ! $order->courier_order_id && ! in_array($st, ['cancelled', 'delivered', 'returned'], true))
                         <form action="{{ route('admin.orders.shiprocket.create', $order->id) }}" method="POST">
                             @csrf
                             <button type="submit"
@@ -174,7 +185,7 @@
             <div class="lg:col-span-6 space-y-6">
                 {{-- Shipping Details --}}
                 <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
-                    <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Shipping Details</h3>
+                    <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">{{ $pickup?'Billing Details':'Shipping Details' }}</h3>
 
                     <dl class="grid grid-cols-3 gap-y-3 text-sm">
                         <dt class="font-semibold text-ink-muted">Name</dt>
@@ -217,6 +228,12 @@
                         @php
                             $orderStatusOpts = ['pending' => 'Pending', 'processing' => 'Processing', 'dispatched' => 'Dispatched', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled', 'returned' => 'Returned'];
                             $payStatusOpts = ['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'refunded' => 'Refunded'];
+                            if ($pickup) {
+                                unset($orderStatusOpts['dispatched']);
+                                $orderStatusOpts['ready']='Ready for pickup';
+                                $orderStatusOpts['delivered']='Collected';
+                            }
+                            if ($order->checkout_data) $payStatusOpts = [$paySt=>ucfirst($paySt)];
                         @endphp
                         <div>
                             <label class="block text-sm font-semibold text-ink-muted mb-1.5">Fulfillment Status</label>
@@ -267,6 +284,7 @@
 
             <div class="lg:col-span-6 space-y-6">
                 {{-- Tracking & Shiprocket Details --}}
+                @unless($pickup)
                 <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                     <div class="flex items-center justify-between border-b border-border-subtle pb-3">
                         <h3 class="font-serif text-lg font-semibold text-ink">Tracking Details</h3>
@@ -318,6 +336,7 @@
                 </div>
 
                 {{-- Order Summary --}}
+                @endunless
                 <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-3.5 text-sm shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                     <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Order Summary</h3>
 

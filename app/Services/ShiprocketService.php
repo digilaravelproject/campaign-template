@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Setting;
+use App\Support\MobileStore;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -133,6 +134,9 @@ class ShiprocketService
         float $height = 10,
         float $weight = 0.5
     ): array {
+        if ($order->checkout_data && (($order->checkout_data['delivery'] === 'pickup') || $order->payment_status !== 'paid' || ! in_array($order->order_status, ['processing', 'dispatched']))) {
+            throw new \RuntimeException('Order is not eligible for shipment.');
+        }
         if (! filter_var(Setting::getValue('shiprocket_enabled', false), FILTER_VALIDATE_BOOLEAN)) {
             throw new \RuntimeException('Shiprocket integration is currently disabled.');
         }
@@ -190,6 +194,21 @@ class ShiprocketService
         ];
 
         try {
+            if ($order->checkout_data['separate_billing'] ?? false) {
+                $billing = $order->checkout_data['billing_address'];
+                foreach (['customer_name', 'last_name', 'address', 'city', 'pincode', 'state', 'country', 'email', 'phone'] as $key) {
+                    $payload['shipping_'.$key] = $payload['billing_'.$key];
+                }
+                $payload['shipping_is_billing'] = false;
+                $payload['billing_customer_name'] = $billing['firstname'] ?? $billing['lastname'];
+                $payload['billing_last_name'] = $billing['lastname'];
+                $payload['billing_address'] = trim($billing['address'].' '.($billing['apartment'] ?? ''));
+                $payload['billing_city'] = $billing['city'];
+                $payload['billing_pincode'] = $billing['zip'];
+                $payload['billing_state'] = $billing['state'];
+                $payload['billing_country'] = $billing['country'];
+                $payload['billing_phone'] = AddressService::normalizePhone($billing['mobile'] ?? $cleanPhone);
+            }
             $response = $this->request('post', 'orders/create/adhoc', $payload, 20);
 
             if (! $response->successful()) {
@@ -458,6 +477,9 @@ class ShiprocketService
                 }
 
                 $previousStatus = $order->order_status;
+                if ($order->checkout_data && ($order->checkout_data['delivery'] === 'pickup' || $order->payment_status !== 'paid' || in_array($previousStatus, ['cancelled', 'returned'], true))) {
+                    return;
+                }
                 $terminalStatuses = ['delivered', 'cancelled', 'returned'];
                 $nextStatus = in_array($previousStatus, $terminalStatuses, true) && ! in_array($mappedStatus, $terminalStatuses, true)
                     ? $previousStatus
@@ -468,6 +490,9 @@ class ShiprocketService
                     'tracking_number' => ! empty($payload['awb']) ? (string) $payload['awb'] : $order->tracking_number,
                     'courier_name' => ! empty($payload['courier_name']) ? (string) $payload['courier_name'] : $order->courier_name,
                 ]);
+                if ($order->checkout_data && $previousStatus !== $nextStatus && $order->user_id) {
+                    MobileStore::notify($order->user_id, $order->order_number, 'Order status: '.$nextStatus, $order->theme_slug);
+                }
 
                 if (
                     in_array($nextStatus, ['cancelled', 'returned'], true)

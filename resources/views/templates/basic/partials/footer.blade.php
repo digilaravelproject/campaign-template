@@ -546,6 +546,7 @@
                 <div class="tsb-v2-accordion-body">
                     <ul class="tsb-v2-links">
                         <li><a href="{{ route('about') }}">About Us</a></li>
+                        <li><a href="{{ route('services') }}">Our Services</a></li>
                         <li><a href="{{ route('contact') }}">Contact Us</a></li>
                         <li><a href="{{ route('faq') }}">FAQs</a></li>
                         <li><a href="{{ route('order.track') }}">Track Order</a></li>

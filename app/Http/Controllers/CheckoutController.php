@@ -441,7 +441,7 @@ class CheckoutController extends Controller
 
                 $this->authorizeOrderAccess($order);
 
-                if ($order->payment_method !== 'razorpay') {
+                if ($order->checkout_data || $order->payment_method !== 'razorpay') {
                     return ['mismatch' => true, 'order' => $order, 'shouldPushShiprocket' => false];
                 }
 

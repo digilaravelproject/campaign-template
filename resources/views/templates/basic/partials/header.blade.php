@@ -208,6 +208,15 @@
                             <span class="tsb-pride-text">LGBTQ+</span>
                         </a>
                     </li>
+
+                    <li class="tsb-pill-divider"></li>
+
+                    <!-- Our Services Link -->
+                    <li class="tsb-nav-pill-item">
+                        <a href="{{ route('services') }}" class="tsb-nav-pill-link {{ request()->routeIs('services') ? 'active' : '' }}">
+                            <span>Our Services</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>

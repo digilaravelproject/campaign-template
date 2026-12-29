@@ -39,16 +39,23 @@
                             <form action="{{ route('admin.banners.toggle', $banner->id) }}" method="POST" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" title="{{ $banner->is_active ? 'Disable this banner' : 'Enable this banner' }}"
-                                        class="px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors
-                                        {{ $banner->is_active ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-border-subtle bg-canvas text-ink-muted hover:bg-canvas hover:text-ink' }}">
-                                    {{ $banner->is_active ? 'Disable' : 'Enable' }}
+                                <button type="submit" title="{{ $banner->is_active ? 'Disable this banner' : 'Enable this banner' }}" aria-label="{{ $banner->is_active ? 'Disable' : 'Enable' }}"
+                                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border cursor-pointer transition-colors
+                                        {{ $banner->is_active ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-border-subtle bg-canvas text-ink-muted hover:text-ink' }}">
+                                    @if ($banner->is_active)
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    @else
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    @endif
                                 </button>
                             </form>
                             <form action="{{ route('admin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete this banner?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="px-3 py-1 rounded-full border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">Delete</button>
+                                <button type="submit" title="Delete Banner" aria-label="Delete Banner"
+                                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
                             </form>
                         </div>
                     </div>

@@ -9,6 +9,7 @@ use App\Models\PaymentLog;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ShippingMethod;
+use App\Support\MobileStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -154,6 +155,26 @@ class OrderService
             $lockedOrder = Order::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
             $previousStatus = $lockedOrder->order_status;
             $newStatus = $validated['order_status'] ?? $previousStatus;
+            if ($lockedOrder->checkout_data) {
+                $next = match ($previousStatus) {
+                    'pending' => ['cancelled'],
+                    'processing' => ['cancelled', $lockedOrder->checkout_data['delivery'] === 'pickup' ? 'ready' : 'dispatched'],
+                    'ready' => ['delivered', 'cancelled'],
+                    'dispatched' => ['delivered'],
+                    'delivered' => ['returned'],
+                    default => []
+                };
+                if ($newStatus !== $previousStatus && ! in_array($newStatus, $next, true)) {
+                    throw ValidationException::withMessages(['order_status' => 'Invalid fulfillment transition for this order.']);
+                }
+                unset($validated['payment_status']);
+                if ($newStatus !== $previousStatus && $lockedOrder->user_id) {
+                    MobileStore::notify($lockedOrder->user_id, $lockedOrder->order_number, 'Order status: '.$newStatus, $lockedOrder->theme_slug);
+                }
+                if ($newStatus === 'cancelled' && $previousStatus !== 'cancelled' && $lockedOrder->coupon_code) {
+                    Coupon::where('code', $lockedOrder->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
+                }
+            }
 
             $payload = array_filter($validated, fn ($v) => $v !== null && $v !== '');
             $lockedOrder->update($payload);
@@ -168,6 +189,9 @@ class OrderService
                     try {
                         $this->shiprocketService->cancelShipment($lockedOrder->courier_order_id);
                     } catch (\Throwable $e) {
+                        if ($lockedOrder->checkout_data) {
+                            throw $e;
+                        }
                         Log::warning('Automatic Shiprocket cancellation failed on order status update', [
                             'order_id' => $lockedOrder->id,
                             'courier_order_id' => $lockedOrder->courier_order_id,
@@ -183,6 +207,9 @@ class OrderService
 
     public function cancelWithShiprocket(Order $order): Order
     {
+        if ($order->checkout_data) {
+            return $this->updateStatus($order, ['order_status' => 'cancelled']);
+        }
         $this->shiprocketService->cancelShipment($order->courier_order_id);
 
         return DB::transaction(function () use ($order): Order {

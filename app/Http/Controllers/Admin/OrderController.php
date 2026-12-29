@@ -10,6 +10,7 @@ use App\Services\ShiprocketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -75,7 +76,7 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
-            'order_status' => ['required', 'in:pending,processing,dispatched,delivered,cancelled,returned'],
+            'order_status' => ['required', ($order->checkout_data['delivery'] ?? '') === 'pickup' ? 'in:pending,processing,ready,delivered,cancelled,returned' : 'in:pending,processing,dispatched,delivered,cancelled,returned'],
             'payment_status' => ['nullable', 'in:pending,paid,failed,refunded'],
         ]);
 
@@ -83,6 +84,8 @@ class OrderController extends Controller
             $this->orderService->updateStatus($order, $validated);
 
             return back()->with('success', 'Order status updated.');
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             Log::error('Admin order updateStatus failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
 
@@ -92,6 +95,9 @@ class OrderController extends Controller
 
     public function updateTracking(Request $request, Order $order): RedirectResponse
     {
+        if (($order->checkout_data['delivery'] ?? null) === 'pickup') {
+            return back()->with('error', 'Pickup orders have no courier.');
+        }
         $validated = $request->validate([
             'courier_name' => ['nullable', 'string', 'max:100'],
             'tracking_number' => ['nullable', 'string', 'max:150'],
@@ -189,6 +195,9 @@ class OrderController extends Controller
 
     public function invoice(Order $order): View
     {
+        if ($order->checkout_data) {
+            return view('mobile-invoice', compact('order'));
+        }
         $order->load(['items.product', 'shippingMethod', 'paymentLogs']);
 
         return view('admin.invoice', [

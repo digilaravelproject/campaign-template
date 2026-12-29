@@ -55,13 +55,16 @@
         background-color: #0f172a !important;
     }
 
-    /* Inputs, Selects, Textareas, Placeholders, Autofill */
+    /* Inputs, Selects, Textareas, Placeholders, Autofill (matching #0f172a / #23304a) */
     html body.admin-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+    html body.admin-body input.bg-white,
     html body.admin-body select,
-    html body.admin-body textarea {
-        background-color: #0b1220 !important;
-        border-color: #2c3d5e !important;
-        color: #f1f5f9 !important;
+    html body.admin-body select.bg-white,
+    html body.admin-body textarea,
+    html body.admin-body textarea.bg-white {
+        background-color: #0f172a !important;
+        border-color: #23304a !important;
+        color: #e2e8f0 !important;
     }
 
     html body.admin-body input::placeholder,
@@ -73,21 +76,22 @@
     html body.admin-body input:-webkit-autofill,
     html body.admin-body input:-webkit-autofill:hover,
     html body.admin-body input:-webkit-autofill:focus {
-        -webkit-text-fill-color: #f1f5f9 !important;
-        -webkit-box-shadow: 0 0 0px 1000px #0b1220 inset !important;
+        -webkit-text-fill-color: #e2e8f0 !important;
+        -webkit-box-shadow: 0 0 0px 1000px #0f172a inset !important;
         transition: background-color 5000s ease-in-out 0s;
     }
 
     html body.admin-body select option {
         background-color: #131c2e !important;
-        color: #f1f5f9 !important;
+        color: #e2e8f0 !important;
     }
 
     /* Custom Select (.tsb-custom-select) dropdown trigger & menu */
-    html body.admin-body .tsb-custom-select > button {
-        background-color: #0b1220 !important;
-        border-color: #2c3d5e !important;
-        color: #f1f5f9 !important;
+    html body.admin-body .tsb-custom-select > button,
+    html body.admin-body .tsb-custom-select > button.bg-white {
+        background-color: #0f172a !important;
+        border-color: #23304a !important;
+        color: #e2e8f0 !important;
     }
 
     html body.admin-body .tsb-custom-select .tsb-dd-menu {

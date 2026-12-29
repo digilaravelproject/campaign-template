@@ -54,9 +54,11 @@
                                 default => 'bg-amber-50 text-amber-800 border-amber-200',
                             };
 
+                            $pickup = ($order->checkout_data['delivery']??null)==='pickup';
                             $nextAction = match ($st) {
-                                'pending' => ['status' => 'processing', 'label' => 'Processing'],
-                                'processing' => ['status' => 'dispatched', 'label' => 'Dispatch'],
+                                'pending' => $order->checkout_data ? null : ['status' => 'processing', 'label' => 'Processing'],
+                                'processing' => $pickup ? ['status'=>'ready','label'=>'Ready for pickup'] : ['status' => 'dispatched', 'label' => 'Dispatch'],
+                                'ready' => ['status'=>'delivered','label'=>'Collected'],
                                 'dispatched' => ['status' => 'delivered', 'label' => 'Deliver'],
                                 default => null,
                             };
@@ -70,6 +72,7 @@
                             </td>
                             <td class="px-4 py-3.5 font-mono text-xs font-semibold text-ink whitespace-nowrap">
                                 {{ $order->order_number ?? ('#' . $order->id) }}
+                                @if($order->checkout_data)<br>{{ $pickup ? 'Pickup' : 'Ship' }}@endif
                             </td>
                             <td class="px-4 py-3.5 text-xs font-semibold {{ $order->is_cod ? 'text-amber-700' : 'text-sky-700' }} whitespace-nowrap">
                                 {{ $via }}
@@ -99,6 +102,7 @@
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
 
+                                    @unless($pickup)
                                     <button type="button"
                                             title="Update Tracking" aria-label="Update Tracking"
                                             onclick="openTrackingModal({{ $order->id }}, @js($order->order_number ?? $order->id), @js($order->courier_name), @js($order->tracking_number))"
@@ -106,7 +110,8 @@
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1"/></svg>
                                     </button>
 
-                                    @if (! $order->courier_order_id && ! in_array($st, ['cancelled', 'delivered', 'returned'], true))
+                                    @endunless
+                                    @if (!$pickup && (!$order->checkout_data || $paySt==='paid') && ! $order->courier_order_id && ! in_array($st, ['cancelled', 'delivered', 'returned'], true))
                                         <form action="{{ route('admin.orders.shiprocket.create', $order->id) }}" method="POST" class="inline">
                                             @csrf
                                             <button type="submit" title="Create Shiprocket Shipment" aria-label="Create Shiprocket Shipment"

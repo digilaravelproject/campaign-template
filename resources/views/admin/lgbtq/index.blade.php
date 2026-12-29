@@ -101,7 +101,10 @@
                                 <form action="{{ route('admin.lgbtq.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete promo banner?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3.5 py-1.5 rounded-full border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">Delete</button>
+                                    <button type="submit" title="Delete Promo Banner" aria-label="Delete Promo Banner"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </form>
                             </div>
                         </div>

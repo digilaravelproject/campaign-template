@@ -1,0 +1,2082 @@
+{
+  "info": {
+    "_postman_id": "e9d2ce06-39ca-4e0f-9742-9c659f1e1aad",
+    "name": "Template-Campaign",
+    "description": "Single unified API for all themes (veena-new, hyper, minimal, precious). Pass `theme_name` in every theme-scoped request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48161696"
+  },
+  "item": [
+    {
+      "name": "1. Get Theme Name Listing",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/themes",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "themes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Register User (Create Access Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.access_token) {",
+              "    pm.collectionVariables.set('access_token', json.data.access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"theme_name\": \"{{theme_name}}\",\n  \"first_name\": \"Amelia\",\n  \"last_name\": \"Carter\",\n  \"email\": \"testveena@example.com\",\n  \"password\": \"veena@123\",\n  \"phone\": \"9876543210\"\n}",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Login User (Create Access Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.access_token) {",
+              "    pm.collectionVariables.set('access_token', json.data.access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"theme_name\": \"{{theme_name}}\",\n  \"email\": \"testveena@example.com\",\n  \"password\": \"veena@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Product Listing",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products?theme_name={{theme_name}}&per_page=16&sort_by=latest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "{{theme_name}}"
+            },
+            {
+              "key": "per_page",
+              "value": "16"
+            },
+            {
+              "key": "sort_by",
+              "value": "latest"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Product Variant",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products/458",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "458"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Product Details By ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products/1?theme_name={{theme_name}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "1"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "{{theme_name}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Get Logged In User Details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/profile?theme_name={{theme_name}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "profile"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "{{theme_name}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Profile Details",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"theme_name\": \"{{theme_name}}\",\n  \"name\": \"Amelia Carter Updated\",\n  \"email\": \"amelia.carter@example.com\",\n  \"phone\": \"9998887776\",\n  \"default_shipping_address\": {\n    \"address_line_1\": \"221B Baker Street\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"postal_code\": \"400001\",\n    \"country\": \"India\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Forgot password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"email\":\"darshankondekar01@gmail.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/forgot-password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "forgot-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"email\":\"darshankondekar01@gmail.com\",\"otp\":\"870566\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/verify-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "verify-otp"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reset forgotten password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"email\":\"darshankondekar01@gmail.com\",\"reset_token\":\"cPQIK1v7Cn9tbNcm5WmIT7AFp9JAemw9b4CkNofSzLJnUHihoK92OqVwOcPurdNb\",\"password\":\"new-password\",\"password_confirmation\":\"new-password\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/reset-password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reset-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Change password while logged in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"current_password\":\"old-password\",\"password\":\"new-password\",\"password_confirmation\":\"new-password\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/change-password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "change-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Account",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"password\":\"new-password\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/account",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "account"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Home banners / sliders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/banners?theme_name=veena-new&placement=home_hero",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "banners"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            },
+            {
+              "key": "placement",
+              "value": "home_hero"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categories?theme_name=veena-new",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categories"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get products by category ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categories/1/products?theme_name=veena-new&per_page=16&page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            },
+            {
+              "key": "per_page",
+              "value": "16"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter and sort products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products?theme_name=veena-new&category_id=1&min_price=500&max_price=5000&availability=in_stock&color=Black%2CRed&size=M%2CL&product_type=simple&sort_by=price_asc&per_page=16&page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            },
+            {
+              "key": "category_id",
+              "value": "1"
+            },
+            {
+              "key": "min_price",
+              "value": "500"
+            },
+            {
+              "key": "max_price",
+              "value": "5000"
+            },
+            {
+              "key": "availability",
+              "value": "in_stock"
+            },
+            {
+              "key": "color",
+              "value": "Black%2CRed"
+            },
+            {
+              "key": "size",
+              "value": "M%2CL"
+            },
+            {
+              "key": "product_type",
+              "value": "simple"
+            },
+            {
+              "key": "sort_by",
+              "value": "price_asc"
+            },
+            {
+              "key": "per_page",
+              "value": "16"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Product",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products/search?theme_name=veena-new&q=jacket&per_page=16&page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            },
+            {
+              "key": "q",
+              "value": "jacket"
+            },
+            {
+              "key": "per_page",
+              "value": "16"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get wishlist",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/wishlist?theme_name=veena-new",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "wishlist"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add / toggle wishlist",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"product_id\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/wishlist/toggle",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "toggle"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Remove from wishlist",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/wishlist/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get cart",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/cart?theme_name=veena-new",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart"
+          ],
+          "query": [
+            {
+              "key": "theme_name",
+              "value": "veena-new"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add to cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"product_id\":1,\"variant_id\":412,\"quantity\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/cart",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update cart quantity",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\",\"quantity\":3}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/cart/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Remove from cart",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/cart/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Clear cart",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer YOUR_BEARER_TOKEN"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"theme_name\":\"veena-new\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/cart",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List coupons",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/coupons",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "coupons"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Shipping methods, pickup and addresses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/checkout/options",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "checkout",
+            "options"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Apply coupon preview",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"coupon_code\": \"{{coupon}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/coupons/apply",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "coupons",
+            "apply"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Place order and create Razorpay order — ship",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data;",
+              "  pm.collectionVariables.set('order_number', data.order_number);",
+              "  pm.collectionVariables.set('razorpay_order_id', data.razorpay_order_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contact\": \"{{email}}\",\n  \"marketing_opt_in\": false,\n  \"save_address\": true,\n  \"delivery\": \"ship\",\n  \"shipping_method_id\": \"{{shipping_id}}\",\n  \"shipping_address\": {\n    \"firstname\": \"Asha\",\n    \"lastname\": \"Patil\",\n    \"address\": \"12 Park Road\",\n    \"apartment\": \"Flat 202\",\n    \"city\": \"Pune\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"zip\": \"411001\",\n    \"mobile\": \"9876543210\"\n  },\n  \"idempotency_key\": \"{{ship_key}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/checkout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ship with coupon and separate billing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data;",
+              "  pm.collectionVariables.set('order_number', data.order_number);",
+              "  pm.collectionVariables.set('razorpay_order_id', data.razorpay_order_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contact\": \"{{email}}\",\n  \"marketing_opt_in\": false,\n  \"save_address\": true,\n  \"delivery\": \"ship\",\n  \"shipping_method_id\": \"{{shipping_id}}\",\n  \"shipping_address\": {\n    \"firstname\": \"Asha\",\n    \"lastname\": \"Patil\",\n    \"address\": \"12 Park Road\",\n    \"apartment\": \"Flat 202\",\n    \"city\": \"Pune\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"zip\": \"411001\",\n    \"mobile\": \"9876543210\"\n  },\n  \"idempotency_key\": \"{{coupon_key}}\",\n  \"billing_address\": {\n    \"firstname\": \"Asha\",\n    \"lastname\": \"Patil\",\n    \"address\": \"6 Lake Road\",\n    \"apartment\": \"Flat 202\",\n    \"city\": \"Pune\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"zip\": \"411001\",\n    \"mobile\": \"9876543210\"\n  },\n  \"coupon_code\": \"{{coupon}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/checkout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Place order and create Razorpay order — pickup",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data;",
+              "  pm.collectionVariables.set('order_number', data.order_number);",
+              "  pm.collectionVariables.set('razorpay_order_id', data.razorpay_order_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contact\": \"{{email}}\",\n  \"marketing_opt_in\": false,\n  \"save_address\": true,\n  \"delivery\": \"pickup\",\n  \"billing_address\": {\n    \"firstname\": \"Asha\",\n    \"lastname\": \"Patil\",\n    \"address\": \"12 Park Road\",\n    \"apartment\": \"Flat 202\",\n    \"city\": \"Pune\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"zip\": \"411001\",\n    \"mobile\": \"9876543210\"\n  },\n  \"idempotency_key\": \"{{pickup_key}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/checkout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_number\": \"{{order_number}}\",\n  \"razorpay_order_id\": \"{{razorpay_order_id}}\",\n  \"razorpay_payment_id\": \"{{razorpay_payment_id}}\",\n  \"razorpay_signature\": \"{{razorpay_signature}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/payments/verify",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "payments",
+            "verify"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Order history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/orders?page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Order details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/orders/TSB-20261229-656D1E",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "TSB-20261229-656D1E"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Tracking",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/orders/{{order_number}}/tracking",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "{{order_number}}",
+            "tracking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Download PDF invoice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/orders/TSB-20261229-656D1E/invoice",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "TSB-20261229-656D1E",
+            "invoice"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cancel before shipment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Ordered by mistake\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/orders/{{order_number}}/cancel",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "{{order_number}}",
+            "cancel"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request return",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"return\",\n  \"reason\": \"Wrong size\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/orders/{{order_number}}/requests",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "{{order_number}}",
+            "requests"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request exchange",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"exchange\",\n  \"reason\": \"Please exchange M for L\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/orders/{{order_number}}/requests",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "{{order_number}}",
+            "requests"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "iOS config and force update",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/app-config?platform=ios&version=1.0.0",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "app-config"
+          ],
+          "query": [
+            {
+              "key": "platform",
+              "value": "ios"
+            },
+            {
+              "key": "version",
+              "value": "1.0.0"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Android config and force update",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/app-config?platform=android&version=1.0.0",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "app-config"
+          ],
+          "query": [
+            {
+              "key": "platform",
+              "value": "android"
+            },
+            {
+              "key": "version",
+              "value": "1.0.0"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Static pages",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/pages",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "pages"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Page details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/pages/{{page_slug}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "pages",
+            "{{page_slug}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "FAQs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/faqs",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "faqs"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Support contacts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/support",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "support"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Open support ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Delivery question\",\n  \"message\": \"When will my parcel arrive?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/support/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "support",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "My support tickets",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/support/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "support",
+            "tickets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register FCM token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platform\": \"android\",\n  \"token\": \"{{fcm_token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/fcm-token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "fcm-token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Mark notification read",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/notifications/{{notification_id}}/read",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "notifications",
+            "{{notification_id}}",
+            "read"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Unregister FCM token",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{fcm_token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/fcm-token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "fcm-token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Theme-Name",
+            "value": "{{theme}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/notifications?page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "notifications"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_secret_06vs}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "theme_name",
+      "value": "minimal"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "product_id",
+      "value": "1",
+      "disabled": true
+    },
+    {
+      "key": "auth_secret_06vs",
+      "secret": true
+    },
+    {
+      "key": "order_number",
+      "value": ""
+    },
+    {
+      "key": "razorpay_order_id",
+      "value": ""
+    }
+  ]
+}
