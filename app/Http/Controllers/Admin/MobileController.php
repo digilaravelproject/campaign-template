@@ -14,7 +14,7 @@ class MobileController
     public function index()
     {
         return view('admin.mobile', [
-            'pageTitle' => 'Mobile App & Returns', 'config' => MobileStore::config(),
+            'pageTitle' => 'Mobile App & Returns', 'config' => MobileStore::settings(),
             'tickets' => DB::table('support_tickets')->where('theme', MobileStore::theme())->latest('id')->paginate(10, ['*'], 'tickets'),
             'requests' => DB::table('order_requests as r')->join('orders as o', 'o.id', '=', 'r.order_id')->where('o.theme_slug', MobileStore::theme())->latest('r.id')->paginate(10, ['r.*', 'o.order_number'], 'requests'),
             'refunds' => Order::whereNotNull('checkout_data')->where('payment_status', 'paid')->whereIn('order_status', ['cancelled', 'returned'])->paginate(10, ['*'], 'refunds'),
@@ -25,6 +25,7 @@ class MobileController
     {
         $version = ['required', 'string', 'max:30', 'regex:/^\d+\.\d+\.\d+$/'];
         $data = $request->validate([
+            'disable_pickup' => 'sometimes|boolean',
             'pickup_address' => 'nullable|string|max:500', 'pickup_eta' => 'nullable|string|max:100',
             'support_email' => 'nullable|email|max:150', 'support_phone' => 'nullable|string|max:30',
             'android_min' => $version, 'ios_min' => $version, 'android_url' => 'nullable|url:https|max:500', 'ios_url' => 'nullable|url:https|max:500',

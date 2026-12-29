@@ -41,14 +41,21 @@
 <div class="mobile-fields"><label>Customer email<input type="email" name="email" required></label><label>Title<input name="title" required maxlength="150"></label></div>
 <label>Message<textarea name="message" required maxlength="2000"></textarea></label><button>Add to inbox</button></form></section>
 <section><h2>Pickup, support & updates</h2>
-<p>Leave the pickup address blank to disable pickup. Versions below each minimum require an update.</p>
+<p>Versions below each minimum require an update. Blank support fields use the store contact details.</p>
+@if(\App\Support\MobileStore::theme() === 'veena-new')
+<p>Leave the pickup address blank to use the store address ({{ \App\Models\Setting::getValue('store_address') ?: 'not configured' }}).</p>
+@else
+<p>Enter an address to offer free pickup.</p>
+@endif
 <form method="post" action="{{ route('admin.mobile.settings') }}">@csrf
+<input type="hidden" name="disable_pickup" value="0">
+<label><input type="checkbox" style="display:inline;width:auto" name="disable_pickup" value="1" @checked(old('disable_pickup',$config['disable_pickup']))> Disable pickup for this theme</label>
 <div class="mobile-fields">
 @foreach(['pickup_address'=>'Free pickup address','pickup_eta'=>'Pickup estimate','support_email'=>'Support email','support_phone'=>'Support phone','android_min'=>'Minimum Android version','android_url'=>'Play Store URL','ios_min'=>'Minimum iOS version','ios_url'=>'App Store URL'] as $key=>$label)
 <label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,$config[$key]) }}"></label>
 @endforeach
 </div>
-<h2>FAQs</h2><p>Clear both fields to remove a question. Save to add another row.</p>
+<h2>FAQs</h2><p>Clear both fields to remove a question. Save to add another row. An empty list uses the published FAQ page.</p>
 @foreach([...old('faqs',$config['faqs']),[]] as $i=>$faq)
 <div class="mobile-fields"><label>Question<input name="faqs[{{ $i }}][question]" value="{{ $faq['question']??'' }}"></label><label>Answer<textarea name="faqs[{{ $i }}][answer]">{{ $faq['answer']??'' }}</textarea></label></div>
 @endforeach

@@ -54,6 +54,7 @@ Route::middleware('api.theme')->group(function () {
     Route::middleware('api.auth')->group(function () {
         Route::controller(MobileCheckoutController::class)->group(function () {
             Route::get('checkout/options', 'options');
+            Route::post('addresses', 'saveAddress')->middleware('throttle:20,1');
             Route::get('coupons', 'coupons');
             Route::post('coupons/apply', 'apply');
             Route::post('checkout', 'create')->middleware('throttle:10,1');

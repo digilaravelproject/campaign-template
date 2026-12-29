@@ -1,6 +1,6 @@
 # Mobile commerce API
 
-Use Postman Import → Raw text for any single cURL below, or import MobileCommerce.postman_collection.json. The collection contains 35 requests including setup and alternative flows. Send them individually. Running all of them would create multiple orders and conflicting actions.
+Use Postman Import → Raw text for any single cURL below, or import MobileCommerce.postman_collection.json. The collection contains 36 requests including setup and alternative flows. Send them individually. Running all of them would create multiple orders and conflicting actions.
 
 ## Before testing on Hostinger
 
@@ -8,7 +8,7 @@ Enable Razorpay in Admin → Store Settings. For a test payment without a mobile
 
 1. Deploy the changed Laravel files, composer.json, composer.lock and migration. From the project folder run `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force` and `php artisan optimize:clear`. Keep APP_DEBUG=false. Ensure storage is writable. Run Laravel's `php artisan schedule:run` every minute via cron to release unpaid reservations after one hour.
 2. Set Razorpay test keys and a separate webhook secret in Store Settings or RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET. Enable automatic capture. Configure **https://mindful-ivory-crane-58.hostingersite.com/webhooks/razorpay** for payment.captured, order.paid, payment.failed and refund.processed. Razorpay signs the raw body. Never put the secret in Postman or the app.
-3. Activate a shipping method. Under Admin → Mobile App & Returns set the pickup address and ETA, support contacts, FAQs, minimum versions and store links for each theme. Blank pickup address disables pickup. Coupons, shipping methods and published static pages use the existing store-wide admin records.
+3. Activate a shipping method. Under Admin → Mobile App & Returns set the pickup address and ETA, support contacts, FAQs, minimum versions and store links for each theme. For veena-new a blank pickup location uses Store Settings → Store Address. Select Disable pickup to turn it off. Other themes need an explicit pickup location. Blank support fields use store contact details. An empty FAQ list uses the published FAQ page.
 4. In Postman set email and password locally and select the correct theme. Login or register once. The collection saves the access token, order number and Razorpay order ID automatically. For individual cURLs replace all {{placeholders}} or define matching Postman variables. Use IDs from products, checkout options, pages and notifications. Example IDs and coupons are illustrative.
 5. Add a product to the cart. Choose one checkout example. Coupon application is a preview before shipping. Send coupon_code again on checkout. The server calculates all prices in INR. Omit billing_address for same-as-shipping. For pickup, provide billing_address only. Change the idempotency key for every new purchase and reuse it only to retry identical input.
 6. Checkout creates a pending store order and a Razorpay order. Use data.key_id as key, data.razorpay_order_id as order_id, data.amount in paise and data.currency in [Razorpay Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/). Complete test payment in the app or web SDK. Copy razorpay_payment_id and razorpay_signature from the successful handler into Postman. Verification checks the signature and [captured payment](https://razorpay.com/docs/api/payments/fetch-with-id/). Postman alone cannot generate valid checkout credentials. No separate place-order call is necessary.
@@ -453,4 +453,27 @@ curl --request POST 'https://mindful-ivory-crane-58.hostingersite.com/api/logout
   --header 'Accept: application/json' \
   --header 'X-Theme-Name: {{theme}}' \
   --header 'Authorization: Bearer {{access_token}}'
+```
+
+## 36. Save customer address before checkout
+
+Run after login, before logout. Fill in the real customer's address variables locally. This saves a default address, updates their profile and returns the saved row. Repeat request 9 to retrieve options. A profile-only address has a null ID until saved. Customers without a saved address or profile address receive an empty list. Order history is never used for this lookup.
+
+```bash
+curl --request POST 'https://mindful-ivory-crane-58.hostingersite.com/api/addresses' \
+  --header 'Accept: application/json' \
+  --header 'X-Theme-Name: {{theme}}' \
+  --header 'Authorization: Bearer {{access_token}}' \
+  --header 'Content-Type: application/json' \
+  --data-raw '{
+  "label": "Home",
+  "name": "{{customer_name}}",
+  "phone": "{{customer_phone}}",
+  "address": "{{street_address}}",
+  "city": "{{city}}",
+  "state": "{{state}}",
+  "zip": "{{pin_code}}",
+  "country": "India",
+  "is_default": true
+}'
 ```

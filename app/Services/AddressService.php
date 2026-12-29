@@ -59,6 +59,57 @@ class AddressService
         });
     }
 
+    public function checkoutAddresses(User $user): array
+    {
+        $addresses = $user->addresses()->get()->toArray();
+        $profile = $user->default_shipping_address;
+        if (! is_array($profile)) {
+            return $addresses;
+        }
+
+        // Older profile clients saved a snapshot without creating an address-book row.
+        $field = static function (string ...$keys) use ($profile): ?string {
+            foreach ($keys as $key) {
+                $value = $profile[$key] ?? null;
+                if (is_scalar($value) && ! is_bool($value) && filled($value)) {
+                    return trim((string) $value);
+                }
+            }
+
+            return null;
+        };
+        $street = $field('address', 'address_line_1', 'address_line1');
+        if (! $street) {
+            return $addresses;
+        }
+        $zip = $field('zip', 'pincode', 'pin_code', 'postal_code');
+        $phone = $field('mobile', 'phone') ?? $user->phone;
+        $name = $field('name') ?? trim($field('firstname', 'first_name').' '.$field('lastname', 'last_name'));
+        $default = null;
+        foreach ($addresses as $index => $saved) {
+            $addresses[$index]['is_default'] = false;
+            if (strcasecmp(trim($saved['address']), $street) === 0
+                && (string) $saved['zip'] === (string) $zip
+                && self::normalizePhone($saved['phone']) === self::normalizePhone($phone)) {
+                $default = $saved;
+                $default['is_default'] = true;
+                unset($addresses[$index]);
+            }
+        }
+        if ($default) {
+            return [$default, ...array_values($addresses)];
+        }
+        array_unshift($addresses, [
+            'id' => null, 'user_id' => $user->id, 'is_default' => true,
+            'label' => $field('label') ?? 'Home', 'name' => $name ?: $user->name,
+            'phone' => $phone, 'email' => $field('email') ?? $user->email,
+            'address' => $street, 'city' => $field('city'), 'state' => $field('state'),
+            'zip' => $zip, 'country' => $field('country') ?? 'India',
+        ]);
+
+        return $addresses;
+    }
+
     public function saveFromCheckout(User $user, array $addr, bool $forceSave): void
     {
         $hasSavedAddresses = $user->addresses()->exists();

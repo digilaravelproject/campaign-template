@@ -904,16 +904,21 @@ class ThemeApiController extends Controller
 
     protected function formatProductDetail(Product $product): array
     {
+        $images = $product->images->map(fn ($image): array => [
+            'id' => $image->id,
+            'url' => $image->full_url,
+            'sort_order' => $image->sort_order,
+        ])->values();
+        if ($images->isEmpty() && filled($product->main_image)) {
+            $images->push(['id' => null, 'url' => $product->mainImage(), 'sort_order' => 0]);
+        }
+
         return array_merge($this->formatProductSummary($product), [
             'summary' => $product->summary,
             'description' => $product->description,
             'extra_descriptions' => $product->extra_descriptions,
             'specifications' => $product->specifications,
-            'images' => $product->images->map(fn ($image): array => [
-                'id' => $image->id,
-                'url' => getImage($image->image_path ?? $image->image ?? $image->path ?? ''),
-                'sort_order' => $image->sort_order,
-            ])->values(),
+            'images' => $images,
             'variants' => $product->productVariants->map(fn ($variant): array => [
                 'id' => $variant->id,
                 'sku' => $variant->sku,

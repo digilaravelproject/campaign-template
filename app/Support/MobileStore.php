@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Order;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 
 class MobileStore
@@ -12,12 +13,26 @@ class MobileStore
         return app(ThemeContext::class)->current();
     }
 
-    public static function config(): array
+    public static function settings(): array
     {
         return json_decode(DB::table('mobile_settings')->where('theme', self::theme())->value('config') ?? '{}', true) + [
-            'pickup_address' => null, 'pickup_eta' => null, 'support_email' => null, 'support_phone' => null,
+            'pickup_address' => null, 'pickup_eta' => null, 'disable_pickup' => false, 'support_email' => null, 'support_phone' => null,
             'android_min' => '1.0.0', 'ios_min' => '1.0.0', 'android_url' => null, 'ios_url' => null, 'faqs' => [],
         ];
+    }
+
+    public static function config(): array
+    {
+        $config = self::settings();
+        if ($config['disable_pickup']) {
+            $config['pickup_address'] = null;
+        } elseif (self::theme() === 'veena-new' && blank($config['pickup_address'])) {
+            $config['pickup_address'] = Setting::getValue('store_address');
+        }
+        $config['support_email'] ??= Setting::getValue('contact_email');
+        $config['support_phone'] ??= Setting::getValue('contact_phone');
+
+        return $config;
     }
 
     public static function notify(int $user, string $title, string $message, string $theme): void

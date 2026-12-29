@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\User;
 use App\Models\UserAddress;
+use App\Services\AddressService;
 use App\Services\CartService;
 use App\Services\OrderService;
 use App\Services\RazorpayService;
@@ -25,15 +26,43 @@ class MobileCheckoutController
 {
     public function __construct(private CartService $cart, private OrderService $orders, private RazorpayService $gateway) {}
 
-    public function options()
+    public function options(AddressService $addresses)
     {
         $config = MobileStore::config();
 
         return ['success' => true, 'data' => [
             'shipping_methods' => ShippingMethod::active()->orderBy('id')->get(),
             'pickup' => $config['pickup_address'] ? ['address' => $config['pickup_address'], 'eta' => $config['pickup_eta'], 'charge' => 0] : null,
-            'addresses' => UserAddress::where('user_id', auth()->id())->get(),
+            'addresses' => $addresses->checkoutAddresses(auth()->user()),
         ]];
+    }
+
+    public function saveAddress(Request $request, AddressService $addresses)
+    {
+        $data = $request->validate([
+            'label' => 'nullable|string|max:50',
+            'name' => 'required|string|max:120',
+            'phone' => ['required', 'string', 'regex:/^(?:\+?91)?[6-9]\d{9}$/'],
+            'email' => 'nullable|email|max:150',
+            'address' => 'required|string|max:500',
+            'city' => 'required|string|max:100',
+            'state' => 'required|string|max:100',
+            'zip' => 'required|digits:6',
+            'country' => 'sometimes|in:India',
+            'is_default' => 'sometimes|boolean',
+        ]);
+        $address = DB::transaction(function () use ($data, $addresses) {
+            $user = User::lockForUpdate()->findOrFail(auth()->id());
+            $existing = $user->addresses()->where('address', $data['address'])
+                ->where('zip', $data['zip'])->where('phone', AddressService::normalizePhone($data['phone']))->first();
+
+            return $addresses->saveAddress($user, $data + [
+                'label' => $existing?->label ?? 'Home', 'country' => 'India',
+                'is_default' => $existing?->is_default ?? false,
+            ], $existing?->id);
+        });
+
+        return ['success' => true, 'data' => $address];
     }
 
     public function coupons()

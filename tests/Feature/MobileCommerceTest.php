@@ -38,6 +38,29 @@ function fakeMobileGateway(array $entity): void
 {
     Http::fake(['*/v1/orders' => fn ($req) => Http::response(['id' => 'order_123', 'amount' => $req['amount'], 'currency' => 'INR']), '*/v1/payments/*' => Http::response($entity)]);
 }
+
+test('checkout uses configured store pickup and only the signed-in customer’s profile and saved addresses', function () {
+    Setting::setValue('store_address', 'Store location');
+    Setting::setValue('contact_email', 'support@example.com');
+    $this->getJson('/api/checkout/options')->assertOk()
+        ->assertJsonPath('data.pickup.address', 'Store location')
+        ->assertJsonPath('data.pickup.charge', 0)
+        ->assertJsonCount(0, 'data.addresses');
+    $this->getJson('/api/support')->assertJsonPath('data.support_email', 'support@example.com');
+    $this->postJson('/api/profile', ['phone' => '9876543210', 'default_shipping_address' => [
+        'address_line_1' => 'Flat 2', 'postal_code' => '411001', 'city' => 'Pune', 'state' => 'Maharashtra',
+    ]])->assertOk();
+    $this->getJson('/api/checkout/options')->assertJsonPath('data.addresses.0.address', 'Flat 2');
+    $address = $this->address + ['name' => 'Buyer', 'phone' => '9876543210', 'is_default' => true];
+    $id = $this->postJson('/api/addresses', $address)->assertOk()->json('data.id');
+    $this->postJson('/api/addresses', $address)->assertJsonPath('data.id', $id);
+    $this->getJson('/api/checkout/options')->assertJsonCount(1, 'data.addresses')->assertJsonPath('data.addresses.0.id', $id);
+    $other = User::create(['theme_slug' => 'veena-new', 'name' => 'Other', 'email' => 'other@example.com', 'password' => 'test-password']);
+    $this->withToken(UserApiToken::issueForUser($other, 'veena-new'))->getJson('/api/checkout/options')->assertJsonCount(0, 'data.addresses');
+    DB::table('mobile_settings')->insert(['theme' => 'veena-new', 'config' => '{"disable_pickup":true}']);
+    $this->getJson('/api/checkout/options')->assertJsonPath('data.pickup', null);
+});
+
 test('ship checkout verifies capture once and renders invoice', function () {
     fakeMobileGateway($this->entity);
     $this->getJson('/api/coupons')->assertOk();

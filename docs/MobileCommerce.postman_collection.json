@@ -4,6 +4,12 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    { "key": "customer_name", "value": "", "type": "string" },
+    { "key": "customer_phone", "value": "", "type": "string" },
+    { "key": "street_address", "value": "", "type": "string" },
+    { "key": "city", "value": "", "type": "string" },
+    { "key": "state", "value": "", "type": "string" },
+    { "key": "pin_code", "value": "", "type": "string" },
     {
       "key": "base_url",
       "value": "https://mindful-ivory-crane-58.hostingersite.com",
@@ -1066,6 +1072,24 @@
           "exec": ["if (pm.response.code === 200) pm.collectionVariables.unset('access_token');"]
         }
       }]
+    },
+    {
+      "name": "Save customer address before checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/addresses",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-Theme-Name", "value": "{{theme}}" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"label\": \"Home\",\n  \"name\": \"{{customer_name}}\",\n  \"phone\": \"{{customer_phone}}\",\n  \"address\": \"{{street_address}}\",\n  \"city\": \"{{city}}\",\n  \"state\": \"{{state}}\",\n  \"zip\": \"{{pin_code}}\",\n  \"country\": \"India\",\n  \"is_default\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
     }
   ]
 }

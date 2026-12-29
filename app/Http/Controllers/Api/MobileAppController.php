@@ -35,7 +35,27 @@ class MobileAppController
 
     public function faqs()
     {
-        return ['success' => true, 'data' => MobileStore::config()['faqs']];
+        $faqs = MobileStore::settings()['faqs'];
+        if (! $faqs) {
+            $page = Page::active()->whereIn('slug', ['faq', 'faqs'])->orderBy('slug')->first();
+            if ($page && filled($page->content)) {
+                $text = static fn (string $html) => trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                // Store CMS entries use a bold question followed by its answer in the same paragraph.
+                preg_match_all('~<p\b[^>]*>\s*<strong\b[^>]*>(.*?)</strong>(.*?)</p>~is', $page->content, $matches, PREG_SET_ORDER);
+                foreach ($matches as $match) {
+                    $question = $text($match[1]);
+                    $answer = $text($match[2]);
+                    if ($question !== '' && $answer !== '') {
+                        $faqs[] = compact('question', 'answer');
+                    }
+                }
+                if (! $faqs && filled($text($page->content))) {
+                    $faqs[] = ['question' => $page->title, 'answer' => $text($page->content)];
+                }
+            }
+        }
+
+        return ['success' => true, 'data' => $faqs];
     }
 
     public function support()
