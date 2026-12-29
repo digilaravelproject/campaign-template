@@ -24,6 +24,21 @@ function apiCustomer(string $theme = 'veena-new'): array
     return [$user, UserApiToken::issueForUser($user, $theme, 'test')];
 }
 
+test('logout revokes only the authenticated bearer token', function () {
+    [$user, $token] = apiCustomer();
+    $other = UserApiToken::issueForUser($user, 'veena-new', 'second-device');
+
+    $this->withHeader('X-Theme-Name', 'veena-new');
+    $this->postJson('/api/logout')->assertUnauthorized();
+    $this->withToken($token)->postJson('/api/logout')->assertOk()->assertExactJson([
+        'success' => true,
+        'message' => 'Logged out successfully.',
+    ]);
+    $this->getJson('/api/profile')->assertUnauthorized();
+    $this->postJson('/api/logout')->assertUnauthorized();
+    $this->withToken($other)->getJson('/api/profile')->assertOk();
+});
+
 test('password reset uses a six digit email otp and one-time reset token', function () {
     Mail::fake();
     [$user] = apiCustomer();

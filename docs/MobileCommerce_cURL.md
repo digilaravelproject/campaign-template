@@ -1,6 +1,6 @@
 # Mobile commerce API
 
-Use Postman Import → Raw text for any single cURL below, or import MobileCommerce.postman_collection.json. The collection contains 34 requests including setup and alternative flows. Send them individually. Running all of them would create multiple orders and conflicting actions.
+Use Postman Import → Raw text for any single cURL below, or import MobileCommerce.postman_collection.json. The collection contains 35 requests including setup and alternative flows. Send them individually. Running all of them would create multiple orders and conflicting actions.
 
 ## Before testing on Hostinger
 
@@ -442,4 +442,15 @@ curl --request DELETE 'https://mindful-ivory-crane-58.hostingersite.com/api/fcm-
   --data-raw '{
   "token": "{{fcm_token}}"
 }'
+```
+
+## 35. Logout current session
+
+Use the theme and bearer token from login. If the device registered for notifications, unregister its FCM token first. Logout revokes only this access token. Reusing it returns HTTP 401.
+
+```bash
+curl --request POST 'https://mindful-ivory-crane-58.hostingersite.com/api/logout' \
+  --header 'Accept: application/json' \
+  --header 'X-Theme-Name: {{theme}}' \
+  --header 'Authorization: Bearer {{access_token}}'
 ```

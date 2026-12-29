@@ -36,6 +36,7 @@ class AuthenticateApiToken
         $tokenRecord->forceFill(['last_used_at' => now()])->saveQuietly();
 
         $user = $tokenRecord->user;
+        $request->attributes->set('api_token', $tokenRecord);
         Auth::setUser($user);
         $request->setUserResolver(static fn () => $user);
 

@@ -1047,6 +1047,25 @@
           }
         }
       }
+    },
+    {
+      "name": "Logout current session",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/logout",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-Theme-Name", "value": "{{theme}}" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ]
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["if (pm.response.code === 200) pm.collectionVariables.unset('access_token');"]
+        }
+      }]
     }
   ]
 }

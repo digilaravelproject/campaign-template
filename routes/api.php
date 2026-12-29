@@ -67,6 +67,7 @@ Route::middleware('api.theme')->group(function () {
             Route::post('orders/{number}/requests', 'requestReturn');
             Route::get('orders/{number}/invoice', 'invoice');
         });
+        Route::post('/logout', [ThemeApiController::class, 'logout'])->name('api.logout');
         Route::get('/profile', [ThemeApiController::class, 'profile'])->name('api.profile.show');
         Route::match(['put', 'patch', 'post'], '/profile', [ThemeApiController::class, 'updateProfile'])
             ->name('api.profile.update');
